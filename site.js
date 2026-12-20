@@ -43,7 +43,7 @@
   ];
 
   /* Logo local. Se o arquivo não existir, o símbolo + nome WEASY continuam aparecendo (nunca uma imagem quebrada). */
-  const LOGO_SRC = "assets/logo-weasy.jpeg";
+  const LOGO_SRC = "/logo-weasy.jpeg";
 
   /* Para onde levam os botões de cadastro de empresa neste momento (pré-lançamento). */
   const COMPANY_SIGNUP_URL = "empresa.html";
