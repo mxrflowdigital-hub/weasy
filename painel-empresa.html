@@ -1,0 +1,216 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Painel empresarial da Weasy.">
+  <title>Painel da Empresa | Weasy</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="empresa.css">
+  <link rel="stylesheet" href="brand.css">
+
+  <style>
+    .company-dashboard {
+      max-width: 900px;
+      margin: 55px auto;
+      padding: 0 20px;
+      color: #f4f7fc;
+    }
+
+    .dashboard-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin: 25px 0;
+    }
+
+    .dashboard-actions a,
+    .dashboard-submit {
+      display: inline-block;
+      padding: 13px 20px;
+      border: 0;
+      border-radius: 9px;
+      background: #2875ed;
+      color: white;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .dashboard-card {
+      margin-top: 25px;
+      padding: 30px;
+      border: 1px solid rgba(255,255,255,.09);
+      border-radius: 18px;
+      background: #101a2b;
+    }
+
+    .dashboard-card h2 {
+      margin-top: 0;
+      color: #f4f7fc;
+      font-family: "Manrope", sans-serif;
+    }
+
+    .dashboard-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 35px;
+      margin: 20px 0;
+    }
+
+    .dashboard-stat strong {
+      display: block;
+      font-size: 28px;
+      color: #4388ff;
+    }
+
+    .dashboard-stat span {
+      color: #9eabc0;
+      font-size: 13px;
+    }
+
+    .dashboard-card .company-field input,
+    .dashboard-card .company-field textarea {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 14px;
+      border: 1px solid #29384e;
+      border-radius: 9px;
+      background: #0b1423;
+      color: white;
+      font: inherit;
+    }
+
+    .dashboard-card .company-field textarea {
+      min-height: 120px;
+      resize: vertical;
+    }
+
+    .company-job-item {
+      padding: 17px 0;
+      border-bottom: 1px solid rgba(255,255,255,.09);
+    }
+
+    .company-job-item h3 {
+      color: #f4f7fc;
+    }
+
+    .company-job-item p,
+    .company-job-status {
+      color: #9eabc0;
+    }
+
+    @media (max-width: 600px) {
+      .dashboard-card {
+        padding: 22px 17px;
+      }
+    }
+  </style>
+</head>
+
+<body class="company-page">
+
+  <header class="company-header">
+    <a href="index.html" class="company-brand">WEASY</a>
+
+    <button id="logoutButton" class="dashboard-submit" type="button">
+      Sair da conta
+    </button>
+  </header>
+
+  <main class="company-dashboard">
+
+    <section class="company-welcome">
+      <span>ÁREA EMPRESARIAL</span>
+      <h1>Painel da sua empresa.</h1>
+      <p>Gerencie seus dados, acompanhe suas vagas e encontre talentos.</p>
+    </section>
+
+    <div class="dashboard-actions">
+      <a href="publicar-vaga.html">+ Publicar nova vaga</a>
+      <a href="vagas.html">Ver vagas disponíveis</a>
+    </div>
+
+    <section class="dashboard-card">
+      <h2>Visão geral</h2>
+
+      <div class="dashboard-stats">
+        <div class="dashboard-stat">
+          <strong id="jobsCount">0</strong>
+          <span>Vagas publicadas</span>
+        </div>
+
+        <div class="dashboard-stat">
+          <strong id="applicationsCount">0</strong>
+          <span>Candidaturas recebidas</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="dashboard-card">
+      <h2>Dados da empresa</h2>
+
+      <form id="companyForm">
+
+        <div class="company-field">
+          <label for="companyName">Nome da empresa</label>
+          <input id="companyName" type="text" required>
+        </div>
+
+        <div class="company-grid">
+          <div class="company-field">
+            <label for="companyCnpj">CNPJ</label>
+            <input id="companyCnpj" type="text">
+          </div>
+
+          <div class="company-field">
+            <label for="companyCity">Cidade</label>
+            <input id="companyCity" type="text">
+          </div>
+
+          <div class="company-field">
+            <label for="companyState">Estado (UF)</label>
+            <input id="companyState" type="text" maxlength="2">
+          </div>
+
+          <div class="company-field">
+            <label for="companyWebsite">Site da empresa</label>
+            <input id="companyWebsite" type="url">
+          </div>
+        </div>
+
+        <div class="company-field">
+          <label for="companyDescription">Descrição da empresa</label>
+          <textarea id="companyDescription"></textarea>
+        </div>
+
+        <button class="dashboard-submit" type="submit">
+          Salvar dados da empresa
+        </button>
+
+        <p id="companyMessage" role="status"></p>
+      </form>
+    </section>
+
+    <section class="dashboard-card">
+      <h2>Minhas vagas</h2>
+      <div id="companyJobsList">
+        Carregando vagas...
+      </div>
+    </section>
+
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="supabase-client.js"></script>
+  <script src="empresa.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,55 @@
+/* WEASY — marca compartilhada pelas áreas de cadastro, candidato, empresa e administração.
+   Mesmo símbolo e mesmo nome das páginas públicas (site.js / public.css), sem mexer no restante do visual de cada área. */
+
+.auth-brand,
+.candidate-brand,
+.company-brand,
+.publish-brand,
+.admin-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.brand-lockup__mark {
+  width: 36px;
+  height: 36px;
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #2563eb, #0b1b3a);
+  color: #fff;
+}
+
+.brand-lockup__icon {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Mais específico que as regras antigas ".xxx-brand span { color: azul }" de cada área */
+.auth-brand .brand-lockup__name,
+.candidate-brand .brand-lockup__name,
+.company-brand .brand-lockup__name,
+.publish-brand .brand-lockup__name,
+.admin-brand .brand-lockup__name {
+  color: #fff;
+  font-family: "Sora", "Manrope", system-ui, sans-serif;
+  font-size: 1.2rem;
+  font-weight: 800;
+  letter-spacing: .08em;
+  line-height: 1;
+}
+
+.auth-brand .brand-lockup__mark,
+.candidate-brand .brand-lockup__mark,
+.company-brand .brand-lockup__mark,
+.publish-brand .brand-lockup__mark,
+.admin-brand .brand-lockup__mark {
+  color: #fff;
+}

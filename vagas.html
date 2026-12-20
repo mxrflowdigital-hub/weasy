@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vagas abertas | WEASY</title>
+  <meta name="description" content="Encontre seu próximo passo. Busque vagas por cargo, palavra-chave e cidade em todo o Brasil.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="public.css">
+</head>
+<body class="site">
+
+<a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+
+<!-- Cabeçalho e rodapé são montados por site.js (uma única fonte para todas as páginas públicas) -->
+<header class="site-header" id="siteHeader">
+  <noscript>
+    <div class="container" style="padding:18px 0;display:flex;gap:18px;flex-wrap:wrap">
+      <a href="index.html"><b>WEASY</b></a>
+      <a href="para-empresas.html">Para empresas</a>
+      <a href="para-candidatos.html">Para candidatos</a>
+      <a href="vagas.html">Vagas</a>
+      <a href="planos.html">Planos</a>
+      <a href="entrar.html">Entrar</a>
+    </div>
+  </noscript>
+</header>
+
+<main id="conteudo">
+
+<section class="pub-listing-hero">
+  <div class="container">
+    <p class="pub-eyebrow pub-eyebrow--light">Vagas abertas</p>
+    <h1>Encontre seu próximo passo.</h1>
+    <p class="pub-lead">Busque oportunidades por cargo, palavra-chave e cidade.</p>
+
+    <form class="search" id="searchForm" novalidate>
+      <label class="field">
+        <span>Cargo</span>
+        <div><svg class="i" aria-hidden="true"><use href="#i-briefcase"/></svg><input name="cargo" type="text" placeholder="Ex.: Analista"></div>
+      </label>
+      <label class="field">
+        <span>Palavra-chave</span>
+        <div><svg class="i" aria-hidden="true"><use href="#i-search"/></svg><input name="keyword" type="text" placeholder="Ex.: remoto, estágio"></div>
+      </label>
+      <label class="field">
+        <span>Cidade</span>
+        <div><svg class="i" aria-hidden="true"><use href="#i-pin"/></svg><input name="cidade" type="text" placeholder="Ex.: Bauru"></div>
+      </label>
+      <label class="field">
+        <span>Estado</span>
+        <div><svg class="i" aria-hidden="true"><use href="#i-pin"/></svg><select name="estado" id="stateSelect"><option value="">Todos</option></select></div>
+      </label>
+      <button class="btn btn--primary btn--lg" type="submit"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg>Buscar vagas</button>
+    </form>
+  </div>
+</section>
+
+<section class="pub-results" id="vagas" aria-labelledby="jobsTitle">
+  <div class="container">
+    <div class="section__head">
+      <h2 id="jobsTitle">Todas as vagas</h2>
+    </div>
+    <div class="grid grid--jobs" id="jobsGrid" aria-live="polite"></div>
+  </div>
+</section>
+
+<section class="pub-section pub-section--alt" id="categorias" aria-labelledby="categoriasTitulo">
+  <div class="container">
+    <div class="section__head">
+      <div>
+        <p class="pub-eyebrow">Explore por área</p>
+        <h2 id="categoriasTitulo">Categorias profissionais</h2>
+      </div>
+    </div>
+    <div class="grid grid--cats" id="catsGrid"></div>
+  </div>
+</section>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+</main>
+
+<footer class="site-footer" id="siteFooter"></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="supabase-client.js"></script>
+<script src="site.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

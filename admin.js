@@ -1,0 +1,913 @@
+"use strict";
+
+/* ==========================================================
+   Weasy — PAINEL ADMINISTRATIVO (candidaturas)
+   1. Configuração   2. Utilitários   3. Acesso (somente admin)
+   4. Dados          5. Lista         6. Detalhes e currículo
+   7. Status         8. Eventos       9. Início
+   ========================================================== */
+
+const db = window.EMPREGOS_DB;
+
+/* 1. CONFIGURAÇÃO ------------------------------------------ */
+
+const PAGE_SIZE = 20;
+const SEARCH_LIMIT = 50;        // máximo de ids por busca (mantém a URL curta)
+const PDF_LINK_SECONDS = 120;   // validade do link temporário do PDF
+const RESUME_BUCKET = "candidate-resumes";
+
+/* Nomes das colunas da tabela "applications".
+   "id" e "job_id" já são usados no projeto (empresa.js).
+   Confirme "candidate_id", "status" e "created_at": se algum nome for
+   diferente no seu banco, ajuste somente aqui. O painel avisa na tela
+   caso uma coluna não exista. */
+const APP_COLUMNS = {
+  id: "id",
+  job: "job_id",
+  candidate: "candidate_id",
+  status: "status",
+  createdAt: "created_at",
+};
+const C = APP_COLUMNS;
+
+const STATUS = {
+  pending: "Nova",
+  viewed: "Em análise",
+  approved: "Aprovada",
+  rejected: "Reprovada",
+};
+const STATUS_ORDER = ["pending", "viewed", "approved", "rejected"];
+const CONFIRM_STATUSES = new Set(["approved", "rejected"]);
+
+const EMPLOYMENT_LABELS = {
+  clt: "CLT",
+  pj: "PJ",
+  internship: "Estágio",
+  temporary: "Temporário",
+  freelance: "Freelancer",
+  apprentice: "Jovem aprendiz",
+};
+const WORK_MODE_LABELS = {
+  onsite: "Presencial",
+  remote: "Remoto",
+  hybrid: "Híbrido",
+};
+
+/* 2. UTILITÁRIOS ------------------------------------------- */
+
+const $ = (selector, root = document) => root.querySelector(selector);
+
+const els = {
+  gate: $("#adminGate"),
+  app: $("#adminApp"),
+  user: $("#adminUser"),
+  logout: $("#logoutButton"),
+  filterForm: $("#filterForm"),
+  searchInput: $("#searchInput"),
+  statusFilters: $("#statusFilters"),
+  summary: $("#adminSummary"),
+  error: $("#adminError"),
+  tableWrap: $("#tableWrap"),
+  body: $("#applicationsBody"),
+  empty: $("#adminEmpty"),
+  pagination: $("#pagination"),
+  prev: $("#prevPage"),
+  next: $("#nextPage"),
+  pageInfo: $("#pageInfo"),
+  detailDialog: $("#detailDialog"),
+  detailTitle: $("#detailTitle"),
+  detailBody: $("#detailBody"),
+  detailClose: $("#detailClose"),
+  confirmDialog: $("#confirmDialog"),
+  confirmText: $("#confirmText"),
+  confirmOk: $("#confirmOk"),
+  toast: $("#adminToast"),
+};
+
+const state = {
+  page: 1,
+  status: "",
+  term: "",
+  total: 0,
+  rows: [],
+  related: { profiles: new Map(), jobs: new Map(), companies: new Map() },
+  loadId: 0,
+  detailId: 0,
+  current: null,
+  statusSection: null,
+  statusChanged: false,
+  busy: false,
+};
+
+/* Cria elementos com textContent: nunca interpreta HTML vindo do banco. */
+function el(tag, options = {}, children = []) {
+  const node = document.createElement(tag);
+  if (options.className) node.className = options.className;
+  if (options.text !== undefined) node.textContent = options.text;
+  if (options.attrs) {
+    Object.entries(options.attrs).forEach(([name, value]) => node.setAttribute(name, value));
+  }
+  node.append(...children);
+  return node;
+}
+
+function formatDate(value) {
+  const date = new Date(value);
+  if (!value || Number.isNaN(date.getTime())) return "—";
+  return date.toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" });
+}
+
+function formatMoney(value) {
+  const number = Number(value);
+  if (value === null || value === undefined || Number.isNaN(number)) return null;
+  return number.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+}
+
+function placeText(city, state) {
+  return [city, state].filter(Boolean).join(" - ");
+}
+
+function unique(list) {
+  return [...new Set(list)];
+}
+
+function escapeLike(term) {
+  return term.replace(/[\\%_]/g, (char) => `\\${char}`);
+}
+
+let toastTimer;
+function showToast(message, isError = false) {
+  els.toast.textContent = message;
+  els.toast.classList.toggle("admin-toast--error", isError);
+  els.toast.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => els.toast.classList.remove("show"), 3500);
+}
+
+function showError(message) {
+  els.error.textContent = message;
+  els.error.hidden = false;
+}
+
+function clearError() {
+  els.error.textContent = "";
+  els.error.hidden = true;
+}
+
+function describeError(error) {
+  const message = String(error?.message || "");
+
+  if (error?.code === "APP_COLUMNS") return message;
+
+  if (error?.code === "42703" || /column .* does not exist/i.test(message)) {
+    return `Coluna não encontrada na tabela "applications" (${message}). Ajuste APP_COLUMNS no início do admin.js.`;
+  }
+
+  if (error?.code === "42501" || /permission denied|row-level security/i.test(message)) {
+    return "Sem permissão para ler estes dados. Confirme se o script admin-setup.sql foi executado no Supabase.";
+  }
+
+  return `Não foi possível carregar as candidaturas: ${message || "erro desconhecido."}`;
+}
+
+function candidateName(row) {
+  return state.related.profiles.get(row[C.candidate])?.full_name || "Candidato sem nome";
+}
+
+function statusBadge(status) {
+  const known = Object.hasOwn(STATUS, status);
+  return el("span", {
+    className: `admin-status admin-status--${known ? status : "unknown"}`,
+    text: known ? STATUS[status] : status || "—",
+  });
+}
+
+/* 3. ACESSO (SOMENTE ADMINISTRADORES) ---------------------- */
+
+function showGate(message, isError = false) {
+  els.gate.textContent = message;
+  els.gate.classList.toggle("admin-gate--error", isError);
+  els.gate.hidden = false;
+}
+
+/* Esta verificação só decide o que a tela mostra. A proteção real dos
+   dados é feita pelas políticas RLS do Supabase (admin-setup.sql). */
+async function requireAdmin() {
+  if (!db) {
+    showGate("Não foi possível conectar ao servidor.", true);
+    return null;
+  }
+
+  const { data: sessionData, error: sessionError } = await db.auth.getSession();
+
+  if (sessionError) {
+    console.error(sessionError);
+    showGate("Não foi possível verificar sua sessão.", true);
+    return null;
+  }
+
+  const session = sessionData?.session;
+
+  if (!session) {
+    window.location.replace("entrar.html");
+    return null;
+  }
+
+  const { data, error } = await db
+    .from("admins")
+    .select("user_id")
+    .eq("user_id", session.user.id)
+    .maybeSingle();
+
+  if (error) {
+    console.error("[Weasy/Admin] Falha ao consultar a tabela admins:", error);
+    showGate("Não foi possível verificar seu acesso de administrador.", true);
+    return null;
+  }
+
+  if (!data) {
+    showGate("Acesso restrito aos administradores da Weasy.", true);
+    setTimeout(() => window.location.replace("index.html"), 2500);
+    return null;
+  }
+
+  return session.user;
+}
+
+/* 4. DADOS ------------------------------------------------- */
+
+async function selectByIds(table, columns, ids, column = "id") {
+  if (!ids.length) return [];
+
+  const { data, error } = await db.from(table).select(columns).in(column, ids);
+
+  if (error) throw error;
+
+  return data || [];
+}
+
+/* Busca por candidato, vaga ou empresa, sem depender de chaves
+   estrangeiras: primeiro acha os ids e depois filtra as candidaturas. */
+async function searchIds(term) {
+  const pattern = `%${escapeLike(term)}%`;
+
+  const [people, titles, companies] = await Promise.all([
+    db.from("profiles").select("id").ilike("full_name", pattern).limit(SEARCH_LIMIT),
+    db.from("jobs").select("id").ilike("title", pattern).limit(SEARCH_LIMIT),
+    db.from("companies").select("id").ilike("name", pattern).limit(SEARCH_LIMIT),
+  ]);
+
+  [people, titles, companies].forEach((result) => {
+    if (result.error) throw result.error;
+  });
+
+  let jobIds = titles.data.map((job) => job.id);
+  const companyIds = companies.data.map((company) => company.id);
+
+  if (companyIds.length) {
+    const { data, error } = await db
+      .from("jobs")
+      .select("id")
+      .in("company_id", companyIds)
+      .limit(SEARCH_LIMIT);
+
+    if (error) throw error;
+
+    jobIds = unique([...jobIds, ...data.map((job) => job.id)]);
+  }
+
+  return { candidateIds: people.data.map((person) => person.id), jobIds };
+}
+
+async function fetchApplications({ page, status, term }) {
+  const from = (page - 1) * PAGE_SIZE;
+  const to = from + PAGE_SIZE - 1;
+
+  let query = db
+    .from("applications")
+    .select("*", { count: "exact" })
+    .order(C.createdAt, { ascending: false })
+    .range(from, to);
+
+  if (status) {
+    query = query.eq(C.status, status);
+  }
+
+  if (term) {
+    const { candidateIds, jobIds } = await searchIds(term);
+    const conditions = [];
+
+    if (candidateIds.length) conditions.push(`${C.candidate}.in.(${candidateIds.join(",")})`);
+    if (jobIds.length) conditions.push(`${C.job}.in.(${jobIds.join(",")})`);
+
+    if (!conditions.length) return { rows: [], total: 0 };
+
+    query = query.or(conditions.join(","));
+  }
+
+  const { data, error, count } = await query;
+
+  if (error) throw error;
+
+  return { rows: data || [], total: count ?? 0 };
+}
+
+function validateColumns(row) {
+  const missing = Object.values(C).filter((name) => !(name in row));
+
+  if (missing.length) {
+    const error = new Error(
+      `A tabela "applications" não possui a(s) coluna(s): ${missing.join(", ")}. ` +
+      "Ajuste APP_COLUMNS no início do admin.js."
+    );
+    error.code = "APP_COLUMNS";
+    throw error;
+  }
+}
+
+async function fetchRelated(rows) {
+  const candidateIds = unique(rows.map((row) => row[C.candidate]).filter(Boolean));
+  const jobIds = unique(rows.map((row) => row[C.job]).filter(Boolean));
+
+  const [profiles, jobs] = await Promise.all([
+    selectByIds("profiles", "id, full_name, phone, city, state", candidateIds),
+    selectByIds("jobs", "id, title, city, state, company_id", jobIds),
+  ]);
+
+  const companyIds = unique(jobs.map((job) => job.company_id).filter(Boolean));
+  const companies = await selectByIds("companies", "id, name", companyIds);
+
+  return {
+    profiles: new Map(profiles.map((item) => [item.id, item])),
+    jobs: new Map(jobs.map((item) => [item.id, item])),
+    companies: new Map(companies.map((item) => [item.id, item])),
+  };
+}
+
+async function loadCounts() {
+  try {
+    const requests = [
+      db.from("applications").select(C.id, { count: "exact", head: true }),
+      ...STATUS_ORDER.map((status) =>
+        db.from("applications").select(C.id, { count: "exact", head: true }).eq(C.status, status)
+      ),
+    ];
+
+    const results = await Promise.all(requests);
+    const keys = ["all", ...STATUS_ORDER];
+
+    results.forEach((result, index) => {
+      const badge = $(`[data-count="${keys[index]}"]`);
+      if (badge) badge.textContent = result.error ? "–" : String(result.count ?? 0);
+    });
+  } catch (error) {
+    console.error("[Weasy/Admin] Falha ao carregar contadores:", error);
+  }
+}
+
+async function updateStatus(applicationId, newStatus) {
+  const { data, error } = await db.rpc("admin_update_application_status", {
+    p_application_id: applicationId,
+    p_status: newStatus,
+  });
+
+  if (error) {
+    if (error.code === "PGRST202") {
+      throw new Error('A função "admin_update_application_status" não foi encontrada no Supabase.');
+    }
+
+    if (error.code === "42501") {
+      throw new Error("Sem permissão para alterar o status. Esta conta precisa ser de administrador.");
+    }
+
+    throw error;
+  }
+
+  /* A função retorna true quando atualizou a candidatura e false quando não atualizou nenhuma. */
+  if (data === false) {
+    throw new Error("Nenhuma candidatura foi atualizada.");
+  }
+
+  if (data !== true) {
+    throw new Error("Resposta inesperada do servidor ao atualizar o status.");
+  }
+}
+
+/* 5. LISTA ------------------------------------------------- */
+
+async function loadApplications() {
+  const loadId = ++state.loadId;
+
+  els.tableWrap.setAttribute("aria-busy", "true");
+  els.summary.textContent = "Carregando candidaturas...";
+  clearError();
+
+  try {
+    const { rows, total } = await fetchApplications({
+      page: state.page,
+      status: state.status,
+      term: state.term,
+    });
+
+    if (rows.length) validateColumns(rows[0]);
+
+    const related = await fetchRelated(rows);
+
+    if (loadId !== state.loadId) return;
+
+    /* Página além do fim (ex.: depois de mudar um filtro): volta para a última. */
+    if (!rows.length && total > 0 && state.page > 1) {
+      state.page = Math.ceil(total / PAGE_SIZE);
+      await loadApplications();
+      return;
+    }
+
+    state.rows = rows;
+    state.total = total;
+    state.related = related;
+    renderList();
+
+  } catch (error) {
+    if (loadId !== state.loadId) return;
+
+    console.error("[Weasy/Admin] Falha ao carregar candidaturas:", error);
+
+    state.rows = [];
+    state.total = 0;
+    renderList({ failed: true });
+    showError(describeError(error));
+
+  } finally {
+    if (loadId === state.loadId) els.tableWrap.removeAttribute("aria-busy");
+  }
+}
+
+function cell(label, children) {
+  return el("td", { attrs: { "data-label": label } }, [
+    el("div", { className: "admin-cell" }, children),
+  ]);
+}
+
+function buildRow(row) {
+  const profile = state.related.profiles.get(row[C.candidate]);
+  const job = state.related.jobs.get(row[C.job]);
+  const company = state.related.companies.get(job?.company_id);
+
+  const detailsButton = el("button", {
+    className: "admin-btn",
+    text: "Ver detalhes",
+    attrs: { type: "button", "aria-label": `Ver detalhes da candidatura de ${candidateName(row)}` },
+  });
+  detailsButton.addEventListener("click", () => openDetails(row));
+
+  return el("tr", {}, [
+    cell("Candidato", [
+      el("strong", { text: candidateName(row) }),
+      el("small", { text: placeText(profile?.city, profile?.state) || "Local não informado" }),
+    ]),
+    cell("Vaga", [
+      el("strong", { text: job?.title || "Vaga não encontrada" }),
+      el("small", { text: placeText(job?.city, job?.state) }),
+    ]),
+    cell("Empresa", [document.createTextNode(company?.name || "—")]),
+    cell("Data", [document.createTextNode(formatDate(row[C.createdAt]))]),
+    cell("Status", [statusBadge(row[C.status])]),
+    cell("Ações", [detailsButton]),
+  ]);
+}
+
+function renderRows() {
+  els.body.replaceChildren(...state.rows.map(buildRow));
+}
+
+function renderList({ failed = false } = {}) {
+  renderRows();
+
+  const totalPages = Math.max(1, Math.ceil(state.total / PAGE_SIZE));
+  const hasRows = state.rows.length > 0;
+  const filtering = Boolean(state.status || state.term);
+
+  els.tableWrap.hidden = !hasRows;
+  els.empty.hidden = hasRows || failed;
+  els.empty.textContent = filtering
+    ? "Nenhuma candidatura encontrada com estes filtros."
+    : "Nenhuma candidatura encontrada. Se você esperava ver candidaturas aqui, confirme se o script admin-setup.sql foi executado no Supabase.";
+
+  els.pagination.hidden = totalPages <= 1;
+  els.pageInfo.textContent = `Página ${state.page} de ${totalPages}`;
+  els.prev.disabled = state.page <= 1;
+  els.next.disabled = state.page >= totalPages;
+
+  if (failed) {
+    els.summary.textContent = "";
+  } else {
+    els.summary.textContent = `${state.total} ${state.total === 1 ? "candidatura" : "candidaturas"}` +
+      (filtering ? " (filtro aplicado)" : "");
+  }
+}
+
+/* 6. DETALHES E CURRÍCULO ---------------------------------- */
+
+function field(label, value, { wide = false, text = false, node = null } = {}) {
+  const dd = el("dd", { className: text ? "admin-text" : "" });
+
+  if (node) {
+    dd.append(node);
+  } else {
+    dd.textContent = value || "—";
+  }
+
+  return el("div", { className: `admin-field${wide ? " admin-field--wide" : ""}` }, [
+    el("dt", { text: label }),
+    dd,
+  ]);
+}
+
+function section(title, children) {
+  return el("section", { className: "admin-section" }, [
+    el("h3", { text: title }),
+    ...children,
+  ]);
+}
+
+/* Só links http/https viram clicáveis (evita "javascript:"). */
+function safeLink(url) {
+  try {
+    const parsed = new URL(url);
+
+    if (parsed.protocol === "http:" || parsed.protocol === "https:") {
+      return el("a", {
+        text: url,
+        attrs: { href: parsed.href, target: "_blank", rel: "noopener noreferrer" },
+      });
+    }
+  } catch {
+    /* URL inválida: mostra apenas o texto */
+  }
+
+  return document.createTextNode(url);
+}
+
+function renderStatusSection() {
+  const row = state.current;
+  if (!row || !state.statusSection) return;
+
+  const current = row[C.status];
+
+  const buttons = STATUS_ORDER.map((key) => {
+    const button = el("button", {
+      className: `admin-status-btn admin-status-btn--${key}`,
+      text: STATUS[key],
+      attrs: { type: "button", "aria-pressed": String(current === key) },
+    });
+
+    button.disabled = current === key || state.busy;
+    button.addEventListener("click", () => requestStatusChange(key));
+
+    return button;
+  });
+
+  state.statusSection.replaceChildren(
+    el("h3", { text: "Andamento" }),
+    el("p", {}, [document.createTextNode("Status atual: "), statusBadge(current)]),
+    el("div", { className: "admin-status-actions" }, buttons),
+  );
+}
+
+function buildResumeSection(resume) {
+  if (!resume) {
+    return section("Currículo", [
+      el("p", { className: "admin-muted", text: "Este candidato ainda não preencheu o currículo." }),
+    ]);
+  }
+
+  const skills = Array.isArray(resume.skills) ? resume.skills : [];
+
+  const fields = el("dl", { className: "admin-fields" }, [
+    field("Objetivo profissional", resume.professional_title),
+    field("Último emprego", resume.last_job),
+    field("LinkedIn", null, { node: resume.linkedin ? safeLink(resume.linkedin) : document.createTextNode("—") }),
+    field("Habilidades", null, {
+      wide: true,
+      node: skills.length
+        ? el("div", { className: "admin-chips" }, skills.map((skill) => el("span", { className: "admin-chip", text: skill })))
+        : document.createTextNode("—"),
+    }),
+    field("Resumo profissional", resume.summary, { wide: true, text: true }),
+    field("Experiência profissional", resume.experience, { wide: true, text: true }),
+    field("Formação acadêmica", resume.education, { wide: true, text: true }),
+  ]);
+
+  const pdfStatus = el("p", { className: "admin-pdf-status", attrs: { role: "status" } });
+  const children = [fields];
+
+  if (resume.resume_file_path) {
+    const pdfButton = el("button", {
+      className: "admin-btn admin-btn--primary",
+      text: "Abrir currículo em PDF",
+      attrs: { type: "button" },
+    });
+    pdfButton.addEventListener("click", () => openResumePdf(resume.resume_file_path, pdfButton, pdfStatus));
+
+    children.push(el("div", { attrs: { style: "margin-top:18px" } }, [pdfButton]), pdfStatus);
+  } else {
+    children.push(el("p", { className: "admin-muted", text: "Nenhum currículo em PDF foi enviado." }));
+  }
+
+  return section("Currículo", children);
+}
+
+function buildJobSection(row, job) {
+  const company = state.related.companies.get(job?.company_id);
+
+  if (!job) {
+    return section("Vaga", [el("p", { className: "admin-muted", text: "Vaga não encontrada." })]);
+  }
+
+  const min = formatMoney(job.salary_min);
+  const max = formatMoney(job.salary_max);
+  const salary = min && max ? `${min} a ${max}` : min || max;
+
+  return section("Vaga", [
+    el("dl", { className: "admin-fields" }, [
+      field("Título", job.title),
+      field("Empresa", company?.name),
+      field("Local", placeText(job.city, job.state)),
+      field("Candidatura enviada em", formatDate(row[C.createdAt])),
+      field("Tipo de contratação", EMPLOYMENT_LABELS[job.employment_type] || job.employment_type),
+      field("Modalidade", WORK_MODE_LABELS[job.work_mode] || job.work_mode),
+      field("Faixa salarial", salary),
+      field("Descrição", job.description, { wide: true, text: true }),
+    ]),
+  ]);
+}
+
+async function openDetails(row) {
+  const detailId = ++state.detailId;
+
+  state.current = row;
+  state.statusChanged = false;
+
+  const profile = state.related.profiles.get(row[C.candidate]);
+
+  els.detailTitle.textContent = candidateName(row);
+  els.detailBody.replaceChildren(el("p", { className: "admin-muted", text: "Carregando detalhes..." }));
+
+  if (!els.detailDialog.open) els.detailDialog.showModal();
+
+  try {
+    const [resumes, jobs] = await Promise.all([
+      row[C.candidate]
+        ? db
+            .from("resumes")
+            .select("professional_title, summary, experience, education, skills, linkedin, last_job, resume_file_path")
+            .eq("candidate_id", row[C.candidate])
+            .limit(1)
+            .then(({ data, error }) => {
+              if (error) throw error;
+              return data || [];
+            })
+        : Promise.resolve([]),
+      selectByIds("jobs", "id, title, description, city, state, employment_type, work_mode, salary_min, salary_max, company_id", [row[C.job]].filter(Boolean)),
+    ]);
+
+    if (detailId !== state.detailId) return;
+
+    const candidateSection = section("Candidato", [
+      el("dl", { className: "admin-fields" }, [
+        field("Nome", profile?.full_name),
+        field("Telefone", profile?.phone),
+        field("Cidade", placeText(profile?.city, profile?.state)),
+      ]),
+    ]);
+
+    state.statusSection = el("section", { className: "admin-section" });
+
+    els.detailBody.replaceChildren(
+      state.statusSection,
+      candidateSection,
+      buildResumeSection(resumes[0] || null),
+      buildJobSection(row, jobs[0] || null),
+    );
+
+    renderStatusSection();
+
+  } catch (error) {
+    if (detailId !== state.detailId) return;
+
+    console.error("[Weasy/Admin] Falha ao carregar detalhes:", error);
+    els.detailBody.replaceChildren(
+      el("p", { className: "admin-pdf-status admin-pdf-status--error", text: `Não foi possível carregar os detalhes: ${error.message}` })
+    );
+  }
+}
+
+/* Link temporário para o PDF privado. */
+async function openResumePdf(path, button, statusElement) {
+  statusElement.className = "admin-pdf-status";
+  statusElement.replaceChildren();
+
+  /* Abre a aba já no clique, para o navegador não bloquear o pop-up. */
+  const popup = window.open("", "_blank");
+  if (popup) popup.opener = null;
+
+  button.disabled = true;
+  statusElement.textContent = "Gerando link seguro...";
+
+  try {
+    const { data, error } = await db.storage
+      .from(RESUME_BUCKET)
+      .createSignedUrl(path, PDF_LINK_SECONDS);
+
+    if (error) throw error;
+
+    if (popup) {
+      popup.location.href = data.signedUrl;
+      statusElement.textContent = `Link temporário aberto em nova aba (válido por ${PDF_LINK_SECONDS / 60} minutos).`;
+    } else {
+      statusElement.replaceChildren(
+        document.createTextNode(`O navegador bloqueou a nova aba. `),
+        el("a", {
+          text: "Clique aqui para abrir o PDF",
+          attrs: { href: data.signedUrl, target: "_blank", rel: "noopener noreferrer" },
+        }),
+        document.createTextNode(` (link válido por ${PDF_LINK_SECONDS / 60} minutos).`),
+      );
+    }
+
+  } catch (error) {
+    if (popup) popup.close();
+
+    console.error("[Weasy/Admin] Falha ao gerar link do PDF:", error);
+    statusElement.className = "admin-pdf-status admin-pdf-status--error";
+    statusElement.textContent = "Não foi possível gerar o link do PDF. Verifique as permissões do armazenamento (admin-setup.sql).";
+
+  } finally {
+    button.disabled = false;
+  }
+}
+
+/* 7. STATUS ------------------------------------------------ */
+
+function askConfirmation(message, confirmLabel) {
+  return new Promise((resolve) => {
+    els.confirmText.textContent = message;
+    els.confirmOk.textContent = confirmLabel;
+    els.confirmDialog.returnValue = "cancel";
+
+    els.confirmDialog.addEventListener(
+      "close",
+      () => resolve(els.confirmDialog.returnValue === "confirm"),
+      { once: true }
+    );
+
+    els.confirmDialog.showModal();
+  });
+}
+
+async function requestStatusChange(newStatus) {
+  const row = state.current;
+
+  if (!row || state.busy || row[C.status] === newStatus) return;
+
+  if (CONFIRM_STATUSES.has(newStatus)) {
+    const job = state.related.jobs.get(row[C.job]);
+    const confirmed = await askConfirmation(
+      `Deseja marcar a candidatura de ${candidateName(row)}${job ? ` para a vaga "${job.title}"` : ""} como "${STATUS[newStatus]}"?`,
+      newStatus === "approved" ? "Aprovar candidatura" : "Reprovar candidatura"
+    );
+
+    if (!confirmed) return;
+  }
+
+  state.busy = true;
+  renderStatusSection();
+
+  try {
+    await updateStatus(row[C.id], newStatus);
+
+    row[C.status] = newStatus;
+    state.statusChanged = true;
+
+    renderRows();
+    loadCounts();
+    showToast(`Status alterado para "${STATUS[newStatus]}".`);
+
+  } catch (error) {
+    console.error("[Weasy/Admin] Falha ao atualizar status:", error);
+    showToast(error.message || "Não foi possível atualizar o status.", true);
+
+  } finally {
+    state.busy = false;
+    renderStatusSection();
+  }
+}
+
+/* 8. EVENTOS ----------------------------------------------- */
+
+function setStatusFilter(status) {
+  state.status = status;
+  state.page = 1;
+
+  els.statusFilters.querySelectorAll("[data-status]").forEach((button) => {
+    button.setAttribute("aria-pressed", String(button.dataset.status === status));
+  });
+
+  loadApplications();
+}
+
+function applySearch() {
+  const term = els.searchInput.value.trim();
+
+  if (term === state.term) return;
+
+  state.term = term;
+  state.page = 1;
+  loadApplications();
+}
+
+function bindEvents() {
+  els.statusFilters.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-status]");
+    if (button) setStatusFilter(button.dataset.status);
+  });
+
+  els.filterForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    applySearch();
+  });
+
+  let searchTimer;
+  els.searchInput.addEventListener("input", () => {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(applySearch, 450);
+  });
+
+  els.prev.addEventListener("click", () => {
+    if (state.page > 1) {
+      state.page -= 1;
+      loadApplications();
+    }
+  });
+
+  els.next.addEventListener("click", () => {
+    state.page += 1;
+    loadApplications();
+  });
+
+  els.detailClose.addEventListener("click", () => els.detailDialog.close());
+
+  els.detailDialog.addEventListener("click", (event) => {
+    if (event.target === els.detailDialog) els.detailDialog.close();
+  });
+
+  els.detailDialog.addEventListener("close", () => {
+    state.detailId += 1;
+    state.current = null;
+    state.statusSection = null;
+
+    /* Com filtro de status ativo, a candidatura alterada pode ter saído da lista. */
+    if (state.statusChanged && state.status) loadApplications();
+
+    state.statusChanged = false;
+  });
+
+  els.logout.addEventListener("click", async () => {
+    const { error } = await db.auth.signOut();
+
+    if (error) {
+      showToast("Não foi possível sair da conta.", true);
+      return;
+    }
+
+    window.location.href = "entrar.html";
+  });
+
+  db.auth.onAuthStateChange((event) => {
+    if (event === "SIGNED_OUT") window.location.replace("entrar.html");
+  });
+}
+
+/* 9. INÍCIO ------------------------------------------------ */
+
+async function initializeAdminPage() {
+  try {
+    const user = await requireAdmin();
+
+    if (!user) return;
+
+    els.gate.hidden = true;
+    els.app.hidden = false;
+    els.user.textContent = user.email || "Administrador";
+
+    bindEvents();
+    await Promise.all([loadApplications(), loadCounts()]);
+
+  } catch (error) {
+    console.error("[Weasy/Admin] Erro ao iniciar o painel:", error);
+    els.app.hidden = true;
+    showGate("Ocorreu um erro ao carregar o painel. Tente novamente.", true);
+  }
+}
+
+initializeAdminPage();

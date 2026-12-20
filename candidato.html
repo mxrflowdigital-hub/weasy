@@ -1,0 +1,153 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Área do candidato — Weasy.">
+  <title>Área do Candidato | Weasy</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="candidato.css">
+  <link rel="stylesheet" href="brand.css">
+</head>
+<body class="candidate-page">
+
+  <header class="candidate-header">
+    <a href="index.html" class="candidate-brand" aria-label="WEASY — página inicial">
+      <span class="brand-lockup__mark" aria-hidden="true"><svg class="brand-lockup__icon" viewBox="0 0 24 24" focusable="false"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/></svg></span>
+      <span class="brand-lockup__name">WEASY</span>
+    </a>
+
+    <nav>
+      <a href="vagas.html">Ver vagas</a>
+      <button id="logoutButton" type="button">Sair</button>
+    </nav>
+  </header>
+
+  <main class="candidate-main">
+    <section class="candidate-welcome">
+      <span>ÁREA DO CANDIDATO</span>
+      <h1>Seu próximo passo começa aqui.</h1>
+      <p>Complete seu perfil para organizar suas informações profissionais.</p>
+      <a class="candidate-btn candidate-btn--primary candidate-btn--lg" href="vagas.html">
+        Ver vagas disponíveis <span aria-hidden="true">→</span>
+      </a>
+    </section>
+
+    <!-- Aparece só quando o candidato veio de uma vaga (ver retorno-vaga.js) -->
+    <section id="returnJob" class="candidate-return" aria-labelledby="returnJobTitle" hidden>
+      <div class="candidate-return__text">
+        <span>VAGA QUE VOCÊ ESTAVA VENDO</span>
+        <h2 id="returnJobTitle">Você estava vendo uma vaga</h2>
+        <p>Complete ou revise seu perfil e depois volte à vaga para concluir sua candidatura.</p>
+      </div>
+      <div class="candidate-return__actions">
+        <a id="returnJobLink" class="candidate-btn candidate-btn--primary" href="vagas.html">Voltar à vaga e concluir candidatura</a>
+        <button id="returnJobDismiss" class="candidate-btn" type="button">Agora não</button>
+      </div>
+    </section>
+
+    <section class="candidate-card">
+      <div class="candidate-section-heading">
+        <div>
+          <span>MEU PERFIL</span>
+          <h2>Informações pessoais</h2>
+        </div>
+      </div>
+
+      <form id="candidateForm">
+        <div class="candidate-grid">
+          <div class="candidate-field">
+            <label for="fullName">Nome completo</label>
+            <input id="fullName" type="text" required>
+          </div>
+
+          <div class="candidate-field">
+            <label for="phone">Telefone</label>
+            <input id="phone" type="tel" placeholder="(00) 00000-0000">
+          </div>
+
+          <div class="candidate-field">
+            <label for="professionalTitle">Objetivo profissional</label>
+            <input id="professionalTitle" type="text" placeholder="Ex.: Assistente administrativo">
+          </div>
+
+          <div class="candidate-field">
+  <label for="city">Cidade</label>
+  <input id="city" type="text" placeholder="Sua cidade">
+</div>
+
+<div class="candidate-field">
+  <label for="state">Estado (UF)</label>
+  <input id="state" type="text" maxlength="2" placeholder="Ex.: SP">
+</div>
+
+<div class="candidate-field">
+  <label for="linkedin">LinkedIn (opcional)</label>
+  <input id="linkedin" type="url" placeholder="https://www.linkedin.com/in/seu-perfil">
+</div>
+        </div>
+
+        <div class="candidate-field">
+          <label for="summary">Resumo profissional</label>
+          <textarea id="summary" rows="5" placeholder="Conte um pouco sobre sua trajetória e seus objetivos."></textarea>
+        </div>
+
+        <div class="candidate-field">
+          <label for="experience">Experiência profissional</label>
+          <textarea id="experience" rows="5" placeholder="Descreva suas experiências profissionais."></textarea>
+        </div>
+        <div class="candidate-field">
+  <label for="lastJob">Último emprego</label>
+  <input id="lastJob" type="text" placeholder="Ex.: Auxiliar administrativo na Empresa X">
+</div>
+
+        <div class="candidate-field">
+          <label for="education">Formação acadêmica</label>
+          <textarea id="education" rows="4" placeholder="Informe sua formação e cursos."></textarea>
+        </div>
+
+        <div class="candidate-field">
+          <label for="skills">Habilidades</label>
+          <input id="skills" type="text" placeholder="Ex.: Comunicação, Excel, organização">
+          <small>Separe as habilidades por vírgulas.</small>
+        </div>
+        <div class="candidate-field">
+  <label for="resumeFile">Currículo em PDF</label>
+  <input
+    id="resumeFile"
+    type="file"
+    accept="application/pdf,.pdf"
+  >
+  <small>Envie seu currículo em formato PDF.</small>
+</div>
+
+<div id="resumeFileStatus" class="candidate-file-status"></div>
+
+        <button class="candidate-submit" type="submit">
+          Salvar meu perfil
+        </button>
+
+        <p id="candidateMessage" role="status"></p>
+
+        <div id="saveActions" class="candidate-actions" hidden>
+          <a id="saveReturnLink" class="candidate-btn candidate-btn--primary" href="vagas.html" hidden>Voltar à vaga e concluir candidatura</a>
+          <a class="candidate-btn" href="vagas.html">Ver vagas disponíveis</a>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="supabase-client.js"></script>
+  <script src="retorno-vaga.js"></script>
+  <script src="candidato.js"></script>
+</body>
+</html>

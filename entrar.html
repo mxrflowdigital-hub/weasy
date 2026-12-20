@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Entre ou crie sua conta no Weasy.">
+  <title>Entrar | Weasy</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="auth.css">
+  <link rel="stylesheet" href="brand.css">
+</head>
+<body class="auth-page">
+
+  <header class="auth-header">
+    <a href="index.html" class="auth-brand" aria-label="WEASY — página inicial">
+      <span class="brand-lockup__mark" aria-hidden="true"><svg class="brand-lockup__icon" viewBox="0 0 24 24" focusable="false"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/></svg></span>
+      <span class="brand-lockup__name">WEASY</span>
+    </a>
+    <a href="index.html" class="auth-back">Voltar ao início</a>
+  </header>
+
+  <main class="auth-main">
+    <section class="auth-card">
+      <div class="auth-heading">
+        <span class="auth-kicker">Weasy</span>
+        <h1>Bem-vindo de volta.</h1>
+        <p>Entre na sua conta para continuar sua jornada profissional.</p>
+      </div>
+
+      <div class="auth-tabs">
+        <button type="button" class="auth-tab active" data-tab="login">Entrar</button>
+        <button type="button" class="auth-tab" data-tab="register">Criar conta</button>
+      </div>
+
+      <form id="loginForm" class="auth-form">
+        <label for="loginEmail">E-mail</label>
+        <input id="loginEmail" type="email" placeholder="seu@email.com" required>
+
+        <label for="loginPassword">Senha</label>
+        <input id="loginPassword" type="password" placeholder="Sua senha" required>
+
+        <button class="auth-submit" type="submit">Entrar na plataforma</button>
+        <p class="auth-message" id="loginMessage" role="status"></p>
+      </form>
+
+      <form id="registerForm" class="auth-form hidden">
+        <label for="registerName">Nome completo</label>
+        <input id="registerName" type="text" placeholder="Seu nome completo" required>
+
+        <label for="registerEmail">E-mail</label>
+        <input id="registerEmail" type="email" placeholder="seu@email.com" required>
+
+        <label for="registerPassword">Senha</label>
+        <input id="registerPassword" type="password" placeholder="Mínimo de 8 caracteres" minlength="8" required>
+
+        <label for="registerRole">Quero me cadastrar como</label>
+        <select id="registerRole" required>
+          <option value="candidate">Candidato</option>
+          <option value="company">Empresa</option>
+        </select>
+
+        <button class="auth-submit" type="submit">Criar minha conta</button>
+        <p class="auth-message" id="registerMessage" role="status"></p>
+      </form>
+
+      <p class="auth-terms">
+        Ao continuar, você concorda com os termos e a política de privacidade da plataforma.
+      </p>
+    </section>
+
+    <aside class="auth-aside">
+      <span>OPORTUNIDADES EM TODO O BRASIL</span>
+      <h2>O próximo passo da sua carreira começa aqui.</h2>
+      <p>Conectamos talentos e empresas em uma plataforma feita para aproximar oportunidades.</p>
+    </aside>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="supabase-client.js"></script>
+  <script src="retorno-vaga.js"></script>
+  <script src="auth.js"></script>
+</body>
+</html>

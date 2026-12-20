@@ -1,0 +1,170 @@
+
+.publish-page {
+  min-height: 100vh;
+  background: #080d18;
+  color: #f4f7fc;
+}
+
+.publish-header {
+  min-height: 76px;
+  padding: 0 7%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #0b1220;
+  border-bottom: 1px solid rgba(255,255,255,.08);
+}
+
+.publish-brand {
+  color: #fff;
+  text-decoration: none;
+  font-family: "Manrope", sans-serif;
+  font-size: 23px;
+  font-weight: 800;
+}
+
+.publish-brand span {
+  color: #4388ff;
+}
+
+.publish-back {
+  color: #c5d0e2;
+  text-decoration: none;
+  font-size: 14px;
+}
+
+.publish-main {
+  width: min(100% - 40px, 900px);
+  margin: 55px auto;
+}
+
+.publish-heading {
+  margin-bottom: 30px;
+}
+
+.publish-heading > span {
+  color: #4388ff;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.publish-heading h1 {
+  margin: 12px 0;
+  font-family: "Manrope", sans-serif;
+  font-size: clamp(28px, 5vw, 42px);
+}
+
+.publish-heading p {
+  color: #9eabc0;
+  line-height: 1.7;
+}
+
+.publish-card {
+  padding: 35px;
+  border: 1px solid rgba(255,255,255,.09);
+  border-radius: 16px;
+  background: #101a2b;
+}
+
+.publish-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.publish-field {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-bottom: 22px;
+}
+
+.publish-field label {
+  color: #dce5f3;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.publish-field input,
+.publish-field textarea,
+.publish-field select {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 14px 15px;
+  border: 1px solid #29384e;
+  border-radius: 8px;
+  outline: none;
+  background: #0b1423;
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+}
+
+.publish-field input:focus,
+.publish-field textarea:focus,
+.publish-field select:focus {
+  border-color: #4388ff;
+}
+
+.publish-field textarea {
+  resize: vertical;
+}
+
+.publish-field select option {
+  background: #0b1423;
+  color: #fff;
+}
+
+.publish-submit {
+  padding: 14px 24px;
+  border: 0;
+  border-radius: 8px;
+  background: #2875ed;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background .2s;
+}
+
+.publish-submit:hover {
+  background: #1763d7;
+}
+
+.publish-submit:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+}
+
+#jobMessage {
+  margin-top: 18px;
+  color: #9dbfff;
+  font-size: 14px;
+}
+
+@media (max-width: 650px) {
+  .publish-header {
+    padding: 0 20px;
+  }
+
+  .publish-main {
+    margin: 35px auto;
+  }
+
+  .publish-card {
+    padding: 22px;
+  }
+
+  .publish-grid {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}
+
+/* O style.css pinta todo h1/h2/h3 com a cor escura do site claro; nesta área o fundo é escuro. */
+.publish-page h1,
+.publish-page h2,
+.publish-page h3 {
+  color: #f4f7fc;
+}

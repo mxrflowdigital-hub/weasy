@@ -1,0 +1,181 @@
+
+.company-page {
+  min-height: 100vh;
+  background: #080d18;
+  color: #f4f7fc;
+}
+
+.company-header {
+  min-height: 76px;
+  padding: 0 7%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid rgba(255,255,255,.08);
+  background: #0b1220;
+}
+
+.company-brand {
+  color: #fff;
+  text-decoration: none;
+  font-family: "Manrope", sans-serif;
+  font-size: 25px;
+  font-weight: 800;
+  letter-spacing: -1px;
+}
+
+.company-header nav a {
+  color: #c5d0e2;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 600;
+  transition: color .2s;
+}
+
+.company-header nav a:hover {
+  color: #4388ff;
+}
+
+.company-main {
+  width: min(100% - 40px, 850px);
+  margin: 75px auto;
+}
+
+.company-welcome {
+  max-width: 720px;
+  margin: 0 auto 45px;
+  text-align: center;
+}
+
+.company-welcome > span,
+.company-section-heading > span {
+  color: #4388ff;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.company-welcome h1 {
+  margin: 16px 0;
+  font-family: "Manrope", sans-serif;
+  font-size: clamp(32px, 5vw, 48px);
+  line-height: 1.15;
+  letter-spacing: -1.5px;
+}
+
+.company-welcome p,
+.company-section-heading p {
+  color: #9eabc0;
+  line-height: 1.8;
+  font-size: 15px;
+}
+
+.company-card {
+  padding: 38px;
+  border: 1px solid rgba(255,255,255,.09);
+  border-radius: 18px;
+  background: #101a2b;
+  box-shadow: 0 20px 60px rgba(0,0,0,.18);
+}
+
+.company-section-heading {
+  margin-bottom: 30px;
+}
+
+.company-section-heading h2 {
+  margin: 10px 0;
+  font-family: "Manrope", sans-serif;
+  font-size: 25px;
+}
+
+.company-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.company-field {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-bottom: 22px;
+}
+
+.company-field label {
+  color: #dce5f3;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.company-field input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 15px;
+  border: 1px solid #29384e;
+  border-radius: 9px;
+  outline: none;
+  background: #0b1423;
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  transition: border-color .2s;
+}
+
+.company-field input:focus {
+  border-color: #4388ff;
+}
+
+.company-submit {
+  width: 100%;
+  padding: 16px 24px;
+  border: 0;
+  border-radius: 9px;
+  background: #2875ed;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background .2s, transform .2s;
+}
+
+.company-submit:hover {
+  background: #1763d7;
+  transform: translateY(-2px);
+}
+
+#companyInterestMessage {
+  margin-top: 18px;
+  color: #9dbfff;
+  font-size: 14px;
+  text-align: center;
+}
+
+@media (max-width: 700px) {
+  .company-header {
+    padding: 0 20px;
+  }
+
+  .company-main {
+    margin: 45px auto;
+  }
+
+  .company-welcome {
+    margin-bottom: 30px;
+  }
+
+  .company-card {
+    padding: 24px 20px;
+  }
+
+  .company-grid {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}
+
+/* O style.css pinta todo h1/h2/h3 com a cor escura do site claro; nesta área o fundo é escuro. */
+.company-page h1,
+.company-page h2,
+.company-page h3 {
+  color: #f4f7fc;
+}

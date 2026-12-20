@@ -1,0 +1,106 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <meta name="description" content="Conheça a Weasy Empresas e cadastre seu interesse para receber acesso antecipado.">
+
+  <title>Weasy Empresas | Acesso antecipado</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="empresa.css">
+  <link rel="stylesheet" href="brand.css">
+</head>
+
+<body class="company-page">
+
+  <header class="company-header">
+    <a href="index.html" class="company-brand" aria-label="WEASY — página inicial">
+      <span class="brand-lockup__mark" aria-hidden="true"><svg class="brand-lockup__icon" viewBox="0 0 24 24" focusable="false"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/></svg></span>
+      <span class="brand-lockup__name">WEASY</span>
+    </a>
+
+    <nav>
+      <a href="index.html">Voltar ao início</a>
+    </nav>
+  </header>
+
+  <main class="company-main">
+
+    <section class="company-welcome">
+      <span>WEASY EMPRESAS</span>
+
+      <h1>Uma nova forma de conectar empresas e talentos.</h1>
+
+      <p>
+        Estamos construindo uma nova forma de conectar empresas e talentos.
+        A área empresarial da Weasy está em fase de testes e em breve será
+        liberada para novos parceiros.
+      </p>
+    </section>
+
+    <section class="company-card">
+
+      <div class="company-section-heading">
+        <span>ACESSO ANTECIPADO</span>
+
+        <h2>Cadastre seu interesse</h2>
+
+        <p>
+          Preencha seus dados para receber novidades sobre o lançamento
+          da Weasy Empresas.
+        </p>
+      </div>
+
+      <form id="companyInterestForm">
+
+        <div class="company-grid">
+
+          <div class="company-field">
+            <label for="responsibleName">Nome do responsável</label>
+            <input id="responsibleName" name="responsibleName" type="text" required>
+          </div>
+
+          <div class="company-field">
+            <label for="interestCompany">Nome da empresa</label>
+            <input id="interestCompany" name="company" type="text" required>
+          </div>
+
+          <div class="company-field">
+            <label for="interestEmail">E-mail</label>
+            <input id="interestEmail" name="email" type="email" required>
+          </div>
+
+          <div class="company-field">
+            <label for="interestWhatsapp">WhatsApp</label>
+            <input id="interestWhatsapp" name="whatsapp" type="tel" required>
+          </div>
+
+        </div>
+
+        <button class="company-submit" type="submit">
+          Quero acesso antecipado
+        </button>
+
+        <p id="companyInterestMessage" role="status"></p>
+
+      </form>
+
+    </section>
+
+ </main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="supabase-client.js"></script>
+<script src="empresas.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,13 @@
+
+[build]
+  publish = "public"
+
+[functions]
+  directory = "netlify/functions"
+
+[[redirects]]
+  from = "/vaga.html"
+  to = "/.netlify/functions/job-page?id=:id"
+  status = 200
+  force = true
+  query = {id = ":id"}
