@@ -263,18 +263,21 @@ button { cursor: pointer; }
   font-weight: 700;
   cursor: pointer;
 }
-/* Planos: três cards lado a lado */
-.plans-grid,
-[data-plans] {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+/* Planos: três cartões lado a lado */
+.plans {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
   gap: 20px;
   align-items: stretch;
 }
 
-@media (max-width: 700px) {
-  .plans-grid,
-  [data-plans] {
-    grid-template-columns: 1fr;
+.plans > .plan {
+  width: 100%;
+  min-width: 0;
+}
+
+@media (max-width: 800px) {
+  .plans {
+    grid-template-columns: 1fr !important;
   }
 }
