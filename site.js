@@ -16,21 +16,28 @@
   ];
 
   /* Planos exibidos na demonstração. Somente vitrine: não há cobrança nem pagamento. */
-  const PLANS = [
+   const PLANS = [
     {
       id: "smart",
       name: "Smart",
-      cycle: "Cobrança mensal, sem fidelidade",
+      cycle: "Cobrança mensal avulsa ou recorrente, sem fidelidade",
       price: "R$ 329/mês",
       note: "Cancele quando quiser",
     },
     {
       id: "plus",
       name: "Plus",
-      cycle: "Cobrança anual, sem fidelidade",
+      cycle: "Fidelidade de 12 meses, com cobrança mensal recorrente",
+      price: "R$ 279/mês",
+      note: "Total de R$ 3.348 em 12 meses. Multa de 20% sobre o saldo restante em caso de cancelamento antecipado.",
+    },
+    {
+      id: "weasy-prime",
+      name: "Weasy Prime",
+      cycle: "Pagamento total em 12 parcelas de R$ 259",
       price: "R$ 259/mês",
-      note: "R$ 3.108 por ano",
-      badge: "Mais vendido",
+      note: "Total de R$ 3.108 em 12 meses",
+      badge: "Mais vantajoso",
     },
   ];
 
