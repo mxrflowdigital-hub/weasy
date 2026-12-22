@@ -241,6 +241,46 @@ loginForm.addEventListener("submit", async (event) => {
   }
 });
 
+/* ---------- RECUPERAÇÃO DE SENHA ---------- */
+
+const forgotPasswordButton = document.querySelector("#forgotPasswordButton");
+
+forgotPasswordButton?.addEventListener("click", async () => {
+  const email = document.querySelector("#loginEmail").value.trim();
+
+  if (!db) {
+    showMessage("loginMessage", "Conexão com o servidor indisponível.", true);
+    return;
+  }
+
+  if (!email) {
+    showMessage("loginMessage", "Digite seu e-mail antes de solicitar a recuperação.", true);
+    return;
+  }
+
+  forgotPasswordButton.disabled = true;
+  showMessage("loginMessage", "Enviando e-mail de recuperação...");
+
+  try {
+    const { error } = await db.auth.resetPasswordForEmail(email, {
+      redirectTo: `${window.location.origin}/redefinir-senha.html`
+    });
+
+    if (error) throw error;
+
+    showMessage(
+      "loginMessage",
+      "E-mail enviado! Confira sua caixa de entrada para criar uma nova senha."
+    );
+  } catch (error) {
+    console.error("[Weasy/Auth] Falha na recuperação:", error);
+    showMessage("loginMessage", friendlyAuthError(error), true);
+  } finally {
+    forgotPasswordButton.disabled = false;
+  }
+});
+
+
 /* ---------- CADASTRO ---------- */
 
 registerForm.addEventListener("submit", async (event) => {
