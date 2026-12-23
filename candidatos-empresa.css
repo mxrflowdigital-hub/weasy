@@ -1,0 +1,467 @@
+
+/* WEASY — TELA DE CANDIDATOS */
+
+.candidates-page {
+  min-height: 100vh;
+  background: #f4f6fa;
+  color: #26334d;
+  font-family: "DM Sans", sans-serif;
+}
+
+.candidates-page .company-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  min-height: 76px;
+  padding: 0 6%;
+  background: #ffffff;
+  border-bottom: 1px solid #e6eaf1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.candidates-page .company-brand {
+  text-decoration: none;
+  color: #222f50;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 23px;
+  font-weight: 800;
+  letter-spacing: -1px;
+}
+
+.candidates-page .company-brand small {
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  color: #2875ed;
+}
+
+.candidates-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.candidates-back-link {
+  color: #52617a;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.candidates-back-link:hover {
+  color: #2875ed;
+}
+
+.candidates-page .company-logout {
+  border: 1px solid #e0e5ed;
+  background: #ffffff;
+  color: #34415a;
+  border-radius: 8px;
+  padding: 10px 18px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.candidates-main {
+  width: min(1450px, 92%);
+  margin: 0 auto;
+  padding: 42px 0 70px;
+}
+
+.candidates-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 32px;
+}
+
+.candidates-eyebrow {
+  color: #2875ed;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+
+.candidates-heading h1 {
+  margin: 9px 0 5px;
+  color: #222f50;
+  font-size: clamp(25px, 3vw, 34px);
+  font-weight: 800;
+}
+
+.candidates-heading p {
+  margin: 0;
+  color: #7b8799;
+  font-size: 14px;
+}
+
+.candidates-total {
+  min-width: 175px;
+  padding: 17px 22px;
+  background: #ffffff;
+  border: 1px solid #e7ebf2;
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  box-shadow: 0 3px 12px rgba(25, 45, 80, .035);
+}
+
+.candidates-total strong {
+  color: #2875ed;
+  font-size: 28px;
+  line-height: 1.2;
+}
+
+.candidates-total span {
+  color: #7b8799;
+  font-size: 12px;
+}
+
+.candidates-layout {
+  display: grid;
+  grid-template-columns: 285px minmax(0, 1fr);
+  align-items: start;
+  gap: 24px;
+}
+
+.candidates-filters,
+.candidates-results {
+  background: #ffffff;
+  border: 1px solid #e7ebf2;
+  border-radius: 13px;
+  box-shadow: 0 4px 18px rgba(25, 45, 80, .035);
+}
+
+.candidates-filters {
+  padding: 22px;
+}
+
+.filters-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 23px;
+}
+
+.filters-heading h2 {
+  margin: 0;
+  color: #222f50;
+  font-size: 18px;
+}
+
+.filters-heading button {
+  border: 0;
+  background: transparent;
+  color: #2875ed;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.filter-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 19px;
+}
+
+.filter-group:last-child {
+  margin-bottom: 0;
+}
+
+.filter-group label {
+  color: #35425b;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.filter-group input,
+.filter-group select {
+  width: 100%;
+  min-height: 43px;
+  padding: 0 12px;
+  border: 1px solid #e0e5ed;
+  border-radius: 7px;
+  outline: none;
+  background: #ffffff;
+  color: #35425b;
+  font-family: inherit;
+  font-size: 12px;
+  box-sizing: border-box;
+}
+
+.filter-group input:focus,
+.filter-group select:focus {
+  border-color: #2875ed;
+  box-shadow: 0 0 0 3px rgba(40, 117, 237, .09);
+}
+
+.candidates-results {
+  min-width: 0;
+  padding: 25px;
+}
+
+.results-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid #edf0f5;
+}
+
+.results-heading h2 {
+  margin: 0 0 5px;
+  color: #222f50;
+  font-size: 19px;
+}
+
+.results-heading p {
+  margin: 0;
+  color: #8993a3;
+  font-size: 12px;
+}
+
+.results-heading > span {
+  color: #68758b;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.candidates-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-top: 18px;
+}
+
+.candidate-result-card {
+  padding: 20px;
+  border: 1px solid #e9edf3;
+  border-radius: 10px;
+  background: #ffffff;
+  transition: border-color .2s, box-shadow .2s;
+}
+
+.candidate-result-card:hover {
+  border-color: #c8d9f8;
+  box-shadow: 0 5px 17px rgba(25, 45, 80, .05);
+}
+
+.candidate-result-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 15px;
+}
+
+.candidate-result-name {
+  margin: 0 0 5px;
+  color: #222f50;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.candidate-result-title {
+  margin: 0;
+  color: #52617a;
+  font-size: 13px;
+}
+
+.candidate-result-location {
+  margin: 12px 0;
+  color: #8490a2;
+  font-size: 12px;
+}
+
+.candidate-result-summary {
+  margin: 13px 0;
+  color: #59677d;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.candidate-result-status {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 10px;
+  border-radius: 20px;
+  background: #f0f3f8;
+  color: #59677d;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.candidate-result-status.pending {
+  background: #fff5df;
+  color: #a36b08;
+}
+
+.candidate-result-status.viewed {
+  background: #eaf2ff;
+  color: #2875ed;
+}
+
+.candidate-result-status.approved {
+  background: #e8f7ef;
+  color: #218653;
+}
+
+.candidate-result-status.rejected {
+  background: #fff0f0;
+  color: #d34b4b;
+}
+
+.candidate-result-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: 17px;
+  padding-top: 15px;
+  border-top: 1px solid #edf0f5;
+}
+
+.candidate-action-button {
+  min-height: 37px;
+  padding: 0 14px;
+  border: 1px solid #dce5f3;
+  border-radius: 7px;
+  background: #ffffff;
+  color: #2875ed;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.candidate-action-button:hover {
+  background: #f0f5ff;
+}
+
+.candidate-action-button.primary {
+  border-color: #2875ed;
+  background: #2875ed;
+  color: #ffffff;
+}
+
+.candidate-action-button.primary:hover {
+  background: #1d63d2;
+}
+
+.candidate-action-button:disabled {
+  opacity: .6;
+  cursor: wait;
+}
+
+.candidate-empty,
+.candidates-loading {
+  padding: 35px 15px;
+  color: #8792a3;
+  text-align: center;
+  font-size: 13px;
+}
+
+@media (max-width: 850px) {
+  .candidates-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .candidates-filters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px;
+  }
+
+  .filters-heading {
+    grid-column: 1 / -1;
+    margin-bottom: 0;
+  }
+
+  .filter-group {
+    margin-bottom: 0;
+  }
+}
+
+@media (max-width: 560px) {
+  .candidates-page .company-header {
+    padding: 0 4%;
+  }
+
+  .candidates-header-actions {
+    gap: 10px;
+  }
+
+  .candidates-back-link {
+    font-size: 12px;
+  }
+
+  .candidates-page .company-logout {
+    padding: 8px 11px;
+  }
+
+  .candidates-main {
+    width: 92%;
+    padding-top: 28px;
+  }
+
+  .candidates-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .candidates-total {
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .candidates-filters {
+    grid-template-columns: 1fr;
+  }
+
+  .candidates-results {
+    padding: 17px;
+  }
+
+  .results-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .candidate-result-top {
+    flex-direction: column;
+  }
+}
+/* DETALHES DO CANDIDATO */
+
+.candidate-extra-details {
+  margin-top: 15px;
+  padding: 16px;
+  background: #f7f9fc;
+  border: 1px solid #e8edf4;
+  border-radius: 8px;
+}
+
+.candidate-extra-details[hidden] {
+  display: none;
+}
+
+.candidate-extra-details p {
+  margin: 0 0 10px;
+  color: #59677d;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.candidate-extra-details p:last-child {
+  margin-bottom: 0;
+}
+
+.candidate-extra-details strong {
+  color: #222f50;
+}

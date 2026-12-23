@@ -9,10 +9,11 @@ const logoutButton = document.querySelector("#logoutButton");
 
 let currentUser = null;
 let companyId = null;
+let applicationsChart = null;
 
 function showMessage(text, error = false) {
   message.textContent = text;
-  message.style.color = error ? "#ff7777" : "#9dbfff";
+  message.style.color = error ? "#dc3545" : "#2875ed";
 }
 
 function createElement(tag, text, className) {
@@ -20,6 +21,113 @@ function createElement(tag, text, className) {
   if (text !== undefined) element.textContent = text;
   if (className) element.className = className;
   return element;
+}
+
+/* GRÁFICO DE CANDIDATURAS */
+
+function renderApplicationsChart(jobs, applications) {
+  const canvas = document.querySelector("#applicationsChart");
+  const emptyMessage = document.querySelector("#chartEmptyMessage");
+
+  if (!canvas || !emptyMessage) return;
+
+  if (applicationsChart) {
+    applicationsChart.destroy();
+    applicationsChart = null;
+  }
+
+  if (typeof Chart === "undefined") {
+    emptyMessage.hidden = false;
+    emptyMessage.textContent = "Não foi possível carregar o gráfico.";
+    canvas.hidden = true;
+    return;
+  }
+
+  if (!jobs || jobs.length === 0) {
+    canvas.hidden = true;
+    emptyMessage.hidden = false;
+    emptyMessage.textContent =
+      "Cadastre uma vaga para começar a visualizar os resultados.";
+    return;
+  }
+
+  const applicationCounts = new Map();
+
+  applications.forEach(application => {
+    applicationCounts.set(
+      application.job_id,
+      (applicationCounts.get(application.job_id) || 0) + 1
+    );
+  });
+
+  const labels = jobs.map(job => job.title || "Vaga sem título");
+
+  const values = jobs.map(
+    job => applicationCounts.get(job.id) || 0
+  );
+
+  canvas.hidden = false;
+  emptyMessage.hidden = true;
+
+  applicationsChart = new Chart(canvas, {
+    type: "bar",
+
+    data: {
+      labels,
+      datasets: [{
+        label: "Candidaturas",
+        data: values,
+        backgroundColor: "#2875ed",
+        hoverBackgroundColor: "#175fcf",
+        borderRadius: 7,
+        borderSkipped: false,
+        maxBarThickness: 48
+      }]
+    },
+
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+
+      plugins: {
+        legend: {
+          display: false
+        },
+
+        tooltip: {
+          callbacks: {
+            label: context =>
+              `${context.parsed.y} candidatura(s)`
+          }
+        }
+      },
+
+      scales: {
+        x: {
+          grid: {
+            display: false
+          },
+          ticks: {
+            color: "#778399",
+            maxRotation: 0,
+            minRotation: 0
+          }
+        },
+
+        y: {
+          beginAtZero: true,
+          ticks: {
+            precision: 0,
+            stepSize: 1,
+            color: "#778399"
+          },
+          grid: {
+            color: "#edf0f5"
+          }
+        }
+      }
+    }
+  });
 }
 
 async function initializeCompanyPage() {
@@ -74,7 +182,10 @@ async function initializeCompanyPage() {
         company.description || "";
 
       await loadCompanyJobs();
+    } else {
+      await loadCompanyJobs();
     }
+
   } catch (error) {
     console.error(error);
     showMessage("Erro ao carregar a empresa: " + error.message, true);
@@ -82,10 +193,24 @@ async function initializeCompanyPage() {
 }
 
 async function loadCompanyJobs() {
-  if (!companyId) return;
-
   const list = document.querySelector("#companyJobsList");
+  const recent = document.querySelector("#dashboardRecentJobs");
+  const emptyJobsCount = document.querySelector("#emptyJobsCount");
+
+  if (!companyId) {
+    list.textContent = "Cadastre os dados da empresa para começar.";
+    recent.textContent = "Suas atividades aparecerão aqui.";
+
+    document.querySelector("#jobsCount").textContent = "0";
+    document.querySelector("#applicationsCount").textContent = "0";
+    emptyJobsCount.textContent = "0";
+
+    renderApplicationsChart([], []);
+    return;
+  }
+
   list.replaceChildren();
+  recent.replaceChildren();
 
   const { data: jobs, error } = await db
     .from("jobs")
@@ -96,45 +221,122 @@ async function loadCompanyJobs() {
   if (error) {
     console.error(error);
     list.textContent = "Não foi possível carregar suas vagas.";
+    recent.textContent = "Não foi possível carregar as atividades.";
     return;
   }
 
-  const publishedJobs = jobs.filter(job => job.status === "published");
+  const publishedJobs = jobs.filter(
+    job => job.status === "published"
+  );
 
   document.querySelector("#jobsCount").textContent =
     publishedJobs.length;
 
   if (jobs.length === 0) {
     list.textContent = "Nenhuma vaga cadastrada.";
+    recent.textContent = "Você ainda não cadastrou vagas.";
+
     document.querySelector("#applicationsCount").textContent = "0";
+    emptyJobsCount.textContent = "0";
+
+    renderApplicationsChart([], []);
     return;
   }
 
   const jobIds = jobs.map(job => job.id);
 
-  const { count, error: applicationsError } = await db
+  const { data: applications, error: applicationsError } = await db
     .from("applications")
-    .select("id", { count: "exact", head: true })
+    .select("job_id")
     .in("job_id", jobIds);
 
   if (applicationsError) {
     console.error(applicationsError);
+
     document.querySelector("#applicationsCount").textContent = "—";
+    emptyJobsCount.textContent = "—";
+
+    const canvas = document.querySelector("#applicationsChart");
+    const emptyMessage = document.querySelector("#chartEmptyMessage");
+
+    if (applicationsChart) {
+      applicationsChart.destroy();
+      applicationsChart = null;
+    }
+
+    canvas.hidden = true;
+    emptyMessage.hidden = false;
+    emptyMessage.textContent =
+      "Não foi possível carregar os dados do gráfico.";
+
   } else {
-    document.querySelector("#applicationsCount").textContent = count || 0;
+    const applicationCounts = new Map();
+
+    applications.forEach(application => {
+      applicationCounts.set(
+        application.job_id,
+        (applicationCounts.get(application.job_id) || 0) + 1
+      );
+    });
+
+    document.querySelector("#applicationsCount").textContent =
+      applications.length;
+
+    const jobsWithoutCandidates = jobs.filter(
+      job => !applicationCounts.has(job.id)
+    ).length;
+
+    emptyJobsCount.textContent = jobsWithoutCandidates;
+
+    renderApplicationsChart(jobs, applications);
   }
 
+  const statusLabels = {
+    published: "Publicada",
+    draft: "Rascunho",
+    closed: "Encerrada"
+  };
+
+  // ATIVIDADES RECENTES NO DASHBOARD
+
+  jobs.slice(0, 4).forEach(job => {
+    const item = createElement(
+      "article",
+      undefined,
+      "company-job-item"
+    );
+
+    item.append(
+      createElement("h3", job.title),
+      createElement(
+        "p",
+        `${job.city || ""}${job.state ? " - " + job.state : ""}`
+      ),
+      createElement(
+        "span",
+        statusLabels[job.status] || job.status,
+        "company-job-status"
+      )
+    );
+
+    recent.appendChild(item);
+  });
+
+  // LISTA COMPLETA NA ABA VAGAS
+
   jobs.forEach(job => {
-    const card = createElement("article", undefined, "company-job-item");
+    const card = createElement(
+      "article",
+      undefined,
+      "company-job-item"
+    );
 
     const title = createElement("h3", job.title);
-    const location = createElement("p", `${job.city || ""} - ${job.state || ""}`);
 
-    const statusLabels = {
-      published: "Publicada",
-      draft: "Rascunho",
-      closed: "Encerrada"
-    };
+    const location = createElement(
+      "p",
+      `${job.city || ""}${job.state ? " - " + job.state : ""}`
+    );
 
     const status = createElement(
       "span",
@@ -150,227 +352,20 @@ async function loadCompanyJobs() {
 
     candidatesButton.type = "button";
 
-    const candidatesArea = createElement(
-      "div",
-      undefined,
-      "company-candidates-area"
-    );
-
-    candidatesButton.addEventListener("click", async () => {
-      if (candidatesArea.dataset.loaded === "true") {
-        candidatesArea.hidden = !candidatesArea.hidden;
-        candidatesButton.textContent = candidatesArea.hidden
-          ? "Ver candidatos"
-          : "Ocultar candidatos";
-        return;
-      }
-
-      candidatesButton.disabled = true;
-      candidatesButton.textContent = "Carregando...";
-
-      await loadJobCandidates(job.id, candidatesArea);
-
-      candidatesArea.dataset.loaded = "true";
-      candidatesArea.hidden = false;
-      candidatesButton.disabled = false;
-      candidatesButton.textContent = "Ocultar candidatos";
+    candidatesButton.addEventListener("click", () => {
+      window.location.href =
+        `candidatos-empresa.html?job=${encodeURIComponent(job.id)}`;
     });
 
     card.append(
       title,
       location,
       status,
-      candidatesButton,
-      candidatesArea
+      candidatesButton
     );
 
     list.appendChild(card);
   });
-}
-
-async function loadJobCandidates(jobId, area) {
-  area.replaceChildren();
-
-  const loading = createElement("p", "Buscando candidaturas...");
-  area.appendChild(loading);
-
-  try {
-    const { data: applications, error } = await db
-      .from("applications")
-      .select("id, candidate_id, status, created_at")
-      .eq("job_id", jobId)
-      .order("created_at", { ascending: false });
-
-    if (error) throw error;
-
-    area.replaceChildren();
-
-    if (!applications || applications.length === 0) {
-      area.textContent = "Ainda não existem candidatos para esta vaga.";
-      return;
-    }
-
-    const candidateIds = [
-      ...new Set(applications.map(item => item.candidate_id).filter(Boolean))
-    ];
-
-    const { data: profiles, error: profilesError } = await db
-      .from("profiles")
-      .select("id, full_name, phone, city, state")
-      .in("id", candidateIds);
-
-    if (profilesError) throw profilesError;
-
-    const { data: resumes, error: resumesError } = await db
-      .from("resumes")
-      .select(
-        "candidate_id, professional_title, summary, experience, education, skills, linkedin, last_job, resume_file_path"
-      )
-      .in("candidate_id", candidateIds);
-
-    if (resumesError) throw resumesError;
-
-    const profilesMap = new Map(
-      (profiles || []).map(profile => [profile.id, profile])
-    );
-
-    const resumesMap = new Map(
-      (resumes || []).map(resume => [resume.candidate_id, resume])
-    );
-
-    area.replaceChildren();
-
-    const heading = createElement(
-      "h4",
-      `Candidaturas recebidas (${applications.length})`
-    );
-
-    area.appendChild(heading);
-
-    for (const application of applications) {
-      const candidate = profilesMap.get(application.candidate_id);
-      const resume = resumesMap.get(application.candidate_id);
-
-      const candidateCard = createElement(
-        "section",
-        undefined,
-        "company-candidate-card"
-      );
-
-      const name = createElement(
-        "h4",
-        candidate?.full_name || "Candidato"
-      );
-
-      const professionalTitle = createElement(
-        "p",
-        resume?.professional_title || "Título profissional não informado"
-      );
-
-      const city = createElement(
-        "p",
-        [candidate?.city, candidate?.state].filter(Boolean).join(" - ") ||
-          "Localização não informada"
-      );
-
-      const phone = createElement(
-        "p",
-        candidate?.phone
-          ? `Telefone: ${candidate.phone}`
-          : "Telefone não informado"
-      );
-
-      const statusLabels = {
-        pending: "Nova",
-        viewed: "Em análise",
-        approved: "Aprovada",
-        rejected: "Reprovada"
-      };
-
-      const applicationStatus = createElement(
-        "p",
-        `Status: ${statusLabels[application.status] || application.status || "Não informado"}`
-      );
-
-      candidateCard.append(
-        name,
-        professionalTitle,
-        city,
-        phone,
-        applicationStatus
-      );
-
-      if (resume) {
-        const details = createElement("div", undefined, "company-resume-details");
-
-        const fields = [
-          ["Resumo profissional", resume.summary],
-          ["Experiência profissional", resume.experience],
-          ["Último emprego", resume.last_job],
-          ["Formação acadêmica", resume.education],
-          ["Habilidades", resume.skills],
-          ["LinkedIn", resume.linkedin]
-        ];
-
-        fields.forEach(([label, value]) => {
-          if (!value) return;
-
-          const paragraph = createElement("p");
-          const strong = createElement("strong", `${label}: `);
-          paragraph.append(strong, document.createTextNode(value));
-          details.appendChild(paragraph);
-        });
-
-        candidateCard.appendChild(details);
-
-        if (resume.resume_file_path) {
-          const pdfButton = createElement(
-            "button",
-            "Abrir currículo em PDF",
-            "company-pdf-button"
-          );
-
-          pdfButton.type = "button";
-
-          pdfButton.addEventListener("click", async () => {
-            pdfButton.disabled = true;
-            pdfButton.textContent = "Preparando PDF...";
-
-            try {
-              const { data, error: pdfError } = await db.storage
-                .from("candidate-resumes")
-                .createSignedUrl(resume.resume_file_path, 120);
-
-              if (pdfError) throw pdfError;
-
-              window.open(data.signedUrl, "_blank", "noopener");
-
-            } catch (error) {
-              console.error(error);
-              alert("Não foi possível abrir o currículo: " + error.message);
-            } finally {
-              pdfButton.disabled = false;
-              pdfButton.textContent = "Abrir currículo em PDF";
-            }
-          });
-
-          candidateCard.appendChild(pdfButton);
-        }
-      } else {
-        candidateCard.appendChild(
-          createElement("p", "Este candidato ainda não possui currículo cadastrado.")
-        );
-      }
-
-      area.appendChild(candidateCard);
-    }
-
-  } catch (error) {
-    console.error(error);
-    area.replaceChildren(
-      createElement("p", "Erro ao carregar candidatos: " + error.message)
-    );
-  }
 }
 
 form.addEventListener("submit", async (event) => {
@@ -423,6 +418,7 @@ form.addEventListener("submit", async (event) => {
   } catch (error) {
     console.error(error);
     showMessage("Não foi possível salvar: " + error.message, true);
+
   } finally {
     submitButton.disabled = false;
     submitButton.textContent = "Salvar dados da empresa";

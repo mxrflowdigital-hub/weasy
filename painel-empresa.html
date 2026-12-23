@@ -14,257 +14,241 @@
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="empresa.css">
   <link rel="stylesheet" href="brand.css">
-
-  <style>
-    .company-dashboard {
-      max-width: 900px;
-      margin: 55px auto;
-      padding: 0 20px;
-      color: #f4f7fc;
-    }
-
-    .dashboard-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin: 25px 0;
-    }
-
-    .dashboard-actions a,
-    .dashboard-submit {
-      display: inline-block;
-      padding: 13px 20px;
-      border: 0;
-      border-radius: 9px;
-      background: #2875ed;
-      color: white;
-      font-weight: 700;
-      text-decoration: none;
-      cursor: pointer;
-    }
-
-    .dashboard-card {
-      margin-top: 25px;
-      padding: 30px;
-      border: 1px solid rgba(255,255,255,.09);
-      border-radius: 18px;
-      background: #101a2b;
-    }
-
-    .dashboard-card h2 {
-      margin-top: 0;
-      color: #f4f7fc;
-      font-family: "Manrope", sans-serif;
-    }
-
-    .dashboard-stats {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 35px;
-      margin: 20px 0;
-    }
-
-    .dashboard-stat strong {
-      display: block;
-      font-size: 28px;
-      color: #4388ff;
-    }
-
-    .dashboard-stat span {
-      color: #9eabc0;
-      font-size: 13px;
-    }
-
-    .dashboard-card .company-field input,
-    .dashboard-card .company-field textarea {
-      width: 100%;
-      box-sizing: border-box;
-      padding: 14px;
-      border: 1px solid #29384e;
-      border-radius: 9px;
-      background: #0b1423;
-      color: white;
-      font: inherit;
-    }
-
-    .dashboard-card .company-field textarea {
-      min-height: 120px;
-      resize: vertical;
-    }
-
-    .company-job-item {
-      padding: 17px 0;
-      border-bottom: 1px solid rgba(255,255,255,.09);
-    }
-
-    .company-job-item h3 {
-      color: #f4f7fc;
-    }
-
-    .company-job-item p,
-    .company-job-status {
-      color: #9eabc0;
-    }
-    .company-candidates-button,
-.company-pdf-button {
-  display: inline-block;
-  margin-top: 12px;
-  margin-right: 8px;
-  padding: 11px 17px;
-  border: 0;
-  border-radius: 8px;
-  background: #2875ed;
-  color: #fff;
-  font: inherit;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.company-candidates-button:hover,
-.company-pdf-button:hover {
-  background: #1d61ca;
-}
-
-.company-candidates-button:disabled,
-.company-pdf-button:disabled {
-  opacity: .6;
-  cursor: wait;
-}
-
-.company-candidates-area {
-  margin-top: 18px;
-}
-
-.company-candidate-card {
-  margin-top: 15px;
-  padding: 20px;
-  border: 1px solid #29384e;
-  border-radius: 12px;
-  background: #0b1423;
-}
-
-.company-candidate-card h4 {
-  color: #f4f7fc;
-  margin-top: 0;
-}
-
-.company-candidate-card p {
-  color: #b8c5d9;
-  line-height: 1.6;
-  overflow-wrap: anywhere;
-}
-
-.company-resume-details {
-  margin-top: 15px;
-  padding-top: 12px;
-  border-top: 1px solid #29384e;
-}
-
-    @media (max-width: 600px) {
-      .dashboard-card {
-        padding: 22px 17px;
-      }
-    }
-  </style>
 </head>
 
 <body class="company-page">
 
-  <header class="company-header">
-    <a href="index.html" class="company-brand">WEASY</a>
+  <div class="company-layout">
 
-    <button id="logoutButton" class="dashboard-submit" type="button">
-      Sair da conta
-    </button>
-  </header>
+    <aside class="company-sidebar">
+      <a href="index.html" class="company-brand">WEASY</a>
 
-  <main class="company-dashboard">
+      <div class="sidebar-label">MENU PRINCIPAL</div>
 
-    <section class="company-welcome">
-      <span>ÁREA EMPRESARIAL</span>
-      <h1>Painel da sua empresa.</h1>
-      <p>Gerencie seus dados, acompanhe suas vagas e encontre talentos.</p>
-    </section>
-
-    <div class="dashboard-actions">
-      <a href="publicar-vaga.html">+ Publicar nova vaga</a>
-      <a href="vagas.html">Ver vagas disponíveis</a>
-    </div>
-
-    <section class="dashboard-card">
-      <h2>Visão geral</h2>
-
-      <div class="dashboard-stats">
-        <div class="dashboard-stat">
-          <strong id="jobsCount">0</strong>
-          <span>Vagas publicadas</span>
-        </div>
-
-        <div class="dashboard-stat">
-          <strong id="applicationsCount">0</strong>
-          <span>Candidaturas recebidas</span>
-        </div>
-      </div>
-    </section>
-
-    <section class="dashboard-card">
-      <h2>Dados da empresa</h2>
-
-      <form id="companyForm">
-
-        <div class="company-field">
-          <label for="companyName">Nome da empresa</label>
-          <input id="companyName" type="text" required>
-        </div>
-
-        <div class="company-grid">
-          <div class="company-field">
-            <label for="companyCnpj">CNPJ</label>
-            <input id="companyCnpj" type="text">
-          </div>
-
-          <div class="company-field">
-            <label for="companyCity">Cidade</label>
-            <input id="companyCity" type="text">
-          </div>
-
-          <div class="company-field">
-            <label for="companyState">Estado (UF)</label>
-            <input id="companyState" type="text" maxlength="2">
-          </div>
-
-          <div class="company-field">
-            <label for="companyWebsite">Site da empresa</label>
-            <input id="companyWebsite" type="url">
-          </div>
-        </div>
-
-        <div class="company-field">
-          <label for="companyDescription">Descrição da empresa</label>
-          <textarea id="companyDescription"></textarea>
-        </div>
-
-        <button class="dashboard-submit" type="submit">
-          Salvar dados da empresa
+      <nav class="company-navigation">
+        <button class="company-nav-item active" type="button" data-company-tab="dashboard">
+          <span>▦</span> Dashboard
         </button>
 
-        <p id="companyMessage" role="status"></p>
-      </form>
-    </section>
+        <button class="company-nav-item" type="button" data-company-tab="jobs">
+          <span>▤</span> Vagas
+        </button>
+      </nav>
 
-    <section class="dashboard-card">
-      <h2>Minhas vagas</h2>
-      <div id="companyJobsList">
-        Carregando vagas...
+      <div class="sidebar-bottom">
+        <div class="sidebar-company-info">
+          <strong>Área empresarial</strong>
+          <span>Gestão de talentos</span>
+        </div>
+
+        <button id="logoutButton" class="sidebar-logout" type="button">
+          Sair da conta
+        </button>
       </div>
-    </section>
+    </aside>
 
-  </main>
+    <main class="company-content">
+
+      <header class="company-topbar">
+        <div>
+          <span class="topbar-eyebrow">WEASY • EMPRESAS</span>
+          <h1 id="companyPageTitle">Dashboard</h1>
+        </div>
+        <div class="topbar-status">
+          <span class="status-dot"></span>
+          Painel empresarial
+        </div>
+      </header>
+
+      <!-- DASHBOARD -->
+      <section class="company-tab-panel active" id="dashboardPanel">
+
+        <div class="company-page-intro">
+          <div>
+            <h2>Visão geral</h2>
+            <p>Acompanhe os resultados e a atividade das suas vagas.</p>
+          </div>
+          <a href="publicar-vaga.html" class="company-primary-button">
+            + Publicar nova vaga
+          </a>
+        </div>
+
+        <div class="company-metrics">
+
+          <article class="company-metric-card">
+            <div class="metric-icon blue">▤</div>
+            <span>Vagas publicadas</span>
+            <strong id="jobsCount">0</strong>
+            <small>Total de vagas da empresa</small>
+          </article>
+
+          <article class="company-metric-card">
+            <div class="metric-icon green">♙</div>
+            <span>Candidaturas recebidas</span>
+            <strong id="applicationsCount">0</strong>
+            <small>Total de candidatos recebidos</small>
+          </article>
+
+          <article class="company-metric-card">
+            <div class="metric-icon orange">◷</div>
+            <span>Vagas sem candidatos</span>
+            <strong id="emptyJobsCount">—</strong>
+            <small>Vagas que ainda não receberam candidaturas</small>
+          </article>
+
+        </div>
+
+        <!-- GRÁFICO DE CANDIDATURAS -->
+        <section class="company-panel-card">
+          <div class="panel-card-heading">
+            <div>
+              <h3>Candidaturas por vaga</h3>
+              <p>Compare o número de candidaturas recebidas em cada oportunidade.</p>
+            </div>
+          </div>
+
+          <div class="company-chart-container">
+            <canvas id="applicationsChart" role="img" aria-label="Gráfico de barras com candidaturas recebidas por vaga"></canvas>
+            <p id="chartEmptyMessage" hidden>
+              Ainda não existem candidaturas suficientes para exibir o gráfico.
+            </p>
+          </div>
+        </section>
+
+        <section class="company-panel-card">
+          <div class="panel-card-heading">
+            <div>
+              <h3>Atividade das vagas</h3>
+              <p>Acompanhe as oportunidades cadastradas na plataforma.</p>
+            </div>
+            <button class="company-text-button" type="button" data-company-tab="jobs">
+              Ver todas as vagas →
+            </button>
+          </div>
+
+          <div id="dashboardRecentJobs" class="dashboard-recent-jobs">
+            Suas vagas aparecerão aqui.
+          </div>
+        </section>
+
+        <section class="company-panel-card">
+          <div class="panel-card-heading">
+            <div>
+              <h3>Dados da empresa</h3>
+              <p>Mantenha as informações da sua organização atualizadas.</p>
+            </div>
+          </div>
+
+          <form id="companyForm">
+
+            <div class="company-field">
+              <label for="companyName">Nome da empresa</label>
+              <input id="companyName" type="text" required>
+            </div>
+
+            <div class="company-grid">
+              <div class="company-field">
+                <label for="companyCnpj">CNPJ</label>
+                <input id="companyCnpj" type="text">
+              </div>
+
+              <div class="company-field">
+                <label for="companyCity">Cidade</label>
+                <input id="companyCity" type="text">
+              </div>
+
+              <div class="company-field">
+                <label for="companyState">Estado (UF)</label>
+                <input id="companyState" type="text" maxlength="2">
+              </div>
+
+              <div class="company-field">
+                <label for="companyWebsite">Site da empresa</label>
+                <input id="companyWebsite" type="url">
+              </div>
+            </div>
+
+            <div class="company-field">
+              <label for="companyDescription">Descrição da empresa</label>
+              <textarea id="companyDescription"></textarea>
+            </div>
+
+            <button class="company-primary-button" type="submit">
+              Salvar dados da empresa
+            </button>
+
+            <p id="companyMessage" role="status"></p>
+          </form>
+        </section>
+
+      </section>
+
+      <!-- VAGAS -->
+      <section class="company-tab-panel" id="jobsPanel">
+
+        <div class="company-page-intro">
+          <div>
+            <h2>Gestão de vagas</h2>
+            <p>Gerencie suas oportunidades e acompanhe os candidatos.</p>
+          </div>
+
+          <a href="publicar-vaga.html" class="company-primary-button">
+            + Publicar nova vaga
+          </a>
+        </div>
+
+        <section class="company-panel-card">
+          <div class="panel-card-heading">
+            <div>
+              <h3>Minhas vagas</h3>
+              <p>Visualize suas vagas e gerencie os processos seletivos.</p>
+            </div>
+          </div>
+
+          <div id="companyJobsList">
+            Carregando vagas...
+          </div>
+        </section>
+
+      </section>
+
+    </main>
+  </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
   <script src="supabase-client.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="empresa.js"></script>
+
+  <script>
+    document.querySelectorAll("[data-company-tab]").forEach(button => {
+      button.addEventListener("click", () => {
+        const tab = button.dataset.companyTab;
+
+        document.querySelectorAll(".company-tab-panel").forEach(panel => {
+          panel.classList.remove("active");
+        });
+
+        document.querySelectorAll(".company-nav-item").forEach(item => {
+          item.classList.remove("active");
+        });
+
+        document.getElementById(
+          tab === "jobs" ? "jobsPanel" : "dashboardPanel"
+        ).classList.add("active");
+
+        document.querySelectorAll(".company-nav-item").forEach(item => {
+          if (item.dataset.companyTab === tab) {
+            item.classList.add("active");
+          }
+        });
+
+        document.getElementById("companyPageTitle").textContent =
+          tab === "jobs" ? "Vagas" : "Dashboard";
+      });
+    });
+  </script>
 
 </body>
 </html>

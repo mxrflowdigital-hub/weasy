@@ -1,0 +1,145 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Gerencie os candidatos das suas vagas na Weasy.">
+  <title>Candidatos da vaga | Weasy</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="empresa.css">
+  <link rel="stylesheet" href="candidatos-empresa.css">
+</head>
+
+<body class="company-page candidates-page">
+
+  <header class="company-header">
+    <a href="painel-empresa.html" class="company-brand">
+      <span>WEASY</span>
+      <small>EMPRESAS</small>
+    </a>
+
+    <div class="candidates-header-actions">
+      <a href="painel-empresa.html" class="candidates-back-link">
+        Voltar ao painel
+      </a>
+      <button type="button" id="logoutButton" class="company-logout">
+        Sair
+      </button>
+    </div>
+  </header>
+
+  <main class="candidates-main">
+
+    <div class="candidates-heading">
+      <div>
+        <span class="candidates-eyebrow">WEASY • RECRUTAMENTO</span>
+        <h1 id="jobTitle">Candidatos</h1>
+        <p id="jobLocation">Carregando informações da vaga...</p>
+      </div>
+
+      <div class="candidates-total">
+        <strong id="candidateCount">0</strong>
+        <span>candidaturas recebidas</span>
+      </div>
+    </div>
+
+    <div class="candidates-layout">
+
+      <aside class="candidates-filters">
+
+        <div class="filters-heading">
+          <h2>Filtros</h2>
+          <button type="button" id="clearFilters">Limpar</button>
+        </div>
+
+        <div class="filter-group">
+          <label for="keywordFilter">Palavra-chave</label>
+          <input
+            type="search"
+            id="keywordFilter"
+            placeholder="Nome ou cargo..."
+          >
+        </div>
+
+        <div class="filter-group">
+          <label for="areaFilter">Área profissional</label>
+          <select id="areaFilter">
+            <option value="">Todas as áreas</option>
+            <option value="administração">Administração</option>
+            <option value="vendas">Vendas e Comércio</option>
+            <option value="tecnologia">Tecnologia</option>
+            <option value="saúde">Saúde</option>
+            <option value="logística">Logística</option>
+            <option value="educação">Educação</option>
+            <option value="marketing">Marketing</option>
+            <option value="indústria">Indústria e Manutenção</option>
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label for="cityFilter">Cidade</label>
+          <input
+            type="text"
+            id="cityFilter"
+            placeholder="Ex.: Bauru"
+          >
+        </div>
+
+        <div class="filter-group">
+          <label for="educationFilter">Formação acadêmica</label>
+          <select id="educationFilter">
+            <option value="">Todas as formações</option>
+            <option value="fundamental">Ensino fundamental</option>
+            <option value="médio">Ensino médio</option>
+            <option value="técnico">Ensino técnico</option>
+            <option value="superior">Ensino superior</option>
+            <option value="pós">Pós-graduação</option>
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label for="statusFilter">Status da candidatura</label>
+          <select id="statusFilter">
+            <option value="">Todos os status</option>
+            <option value="pending">Nova</option>
+            <option value="viewed">Em análise</option>
+            <option value="approved">Aprovada</option>
+            <option value="rejected">Reprovada</option>
+          </select>
+        </div>
+
+      </aside>
+
+      <section class="candidates-results">
+
+        <div class="results-heading">
+          <div>
+            <h2>Candidatos inscritos</h2>
+            <p>Encontre e avalie os profissionais que se candidataram.</p>
+          </div>
+
+          <span id="resultsCount">0 resultados</span>
+        </div>
+
+        <div id="candidatesList" class="candidates-list">
+          <p class="candidates-loading">Carregando candidatos...</p>
+        </div>
+
+      </section>
+
+    </div>
+
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="supabase-client.js"></script>
+  <script src="candidatos-empresa.js"></script>
+
+</body>
+</html>
