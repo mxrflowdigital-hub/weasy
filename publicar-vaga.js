@@ -8,6 +8,8 @@ const message = document.querySelector("#jobMessage");
 const submitButton = form.querySelector(".publish-submit");
 const categorySelect = document.querySelector("#jobCategory");
 
+const MAX_PUBLISHED_JOBS = 50;
+
 let currentUser = null;
 let companyId = null;
 
@@ -19,6 +21,7 @@ function showMessage(text, error = false) {
 async function initializePage() {
   try {
     if (!db) throw new Error("Conexão com o banco não encontrada.");
+
     await loadCategories();
 
     const { data: sessionData, error: sessionError } =
@@ -55,13 +58,15 @@ async function initializePage() {
     if (companyError) throw companyError;
 
     if (!company) {
-      showMessage("Cadastre os dados da sua empresa antes de publicar uma vaga.", true);
+      showMessage(
+        "Cadastre os dados da sua empresa antes de publicar uma vaga.",
+        true
+      );
       submitButton.disabled = true;
       return;
     }
 
     companyId = company.id;
-
 
   } catch (error) {
     console.error("ERRO NA PÁGINA DE PUBLICAÇÃO:", error);
@@ -70,7 +75,8 @@ async function initializePage() {
 }
 
 async function loadCategories() {
-  categorySelect.innerHTML = '<option value="">Carregando categorias...</option>';
+  categorySelect.innerHTML =
+    '<option value="">Carregando categorias...</option>';
 
   const { data, error } = await db
     .from("categories")
@@ -80,17 +86,29 @@ async function loadCategories() {
   if (error) throw error;
 
   if (!data || data.length === 0) {
-    categorySelect.innerHTML = '<option value="">Nenhuma categoria encontrada</option>';
+    categorySelect.innerHTML =
+      '<option value="">Nenhuma categoria encontrada</option>';
     return;
   }
 
-  categorySelect.innerHTML = '<option value="">Selecione uma categoria</option>';
+  categorySelect.innerHTML =
+    '<option value="">Selecione uma categoria</option>';
 
   data.forEach(category => {
     categorySelect.add(new Option(category.name, category.id));
   });
+}
 
-  console.log("Categorias carregadas:", data.length);
+async function getPublishedJobsCount() {
+  const { count, error } = await db
+    .from("jobs")
+    .select("id", { count: "exact", head: true })
+    .eq("company_id", companyId)
+    .eq("status", "published");
+
+  if (error) throw error;
+
+  return count || 0;
 }
 
 form.addEventListener("submit", async event => {
@@ -101,14 +119,29 @@ form.addEventListener("submit", async event => {
     return;
   }
 
-  const salaryMinValue = document.querySelector("#jobSalaryMin").value;
-  const salaryMaxValue = document.querySelector("#jobSalaryMax").value;
+  const salaryMinValue =
+    document.querySelector("#jobSalaryMin").value;
 
-  const salaryMin = salaryMinValue ? Number(salaryMinValue) : null;
-  const salaryMax = salaryMaxValue ? Number(salaryMaxValue) : null;
+  const salaryMaxValue =
+    document.querySelector("#jobSalaryMax").value;
 
-  if (salaryMin !== null && salaryMax !== null && salaryMin > salaryMax) {
-    showMessage("O salário mínimo não pode ser maior que o máximo.", true);
+  const salaryMin = salaryMinValue
+    ? Number(salaryMinValue)
+    : null;
+
+  const salaryMax = salaryMaxValue
+    ? Number(salaryMaxValue)
+    : null;
+
+  if (
+    salaryMin !== null &&
+    salaryMax !== null &&
+    salaryMin > salaryMax
+  ) {
+    showMessage(
+      "O salário mínimo não pode ser maior que o máximo.",
+      true
+    );
     return;
   }
 
@@ -127,20 +160,51 @@ form.addEventListener("submit", async event => {
   };
 
   submitButton.disabled = true;
-  submitButton.textContent = "Publicando...";
+  submitButton.textContent = "Verificando limite...";
 
   try {
-    const { error } = await db.from("jobs").insert(jobData);
+    const publishedCount = await getPublishedJobsCount();
 
-    if (error) throw error;
+    if (publishedCount >= MAX_PUBLISHED_JOBS) {
+      showMessage(
+        "Sua empresa já atingiu o limite de 50 vagas publicadas. Encerre uma vaga antes de publicar outra.",
+        true
+      );
+      return;
+    }
+
+    submitButton.textContent = "Publicando...";
+
+    const { error } = await db
+      .from("jobs")
+      .insert(jobData);
+
+    if (error) {
+      if (
+        error.message &&
+        error.message.includes("Limite de 50 vagas")
+      ) {
+        showMessage(
+          "Sua empresa já atingiu o limite de 50 vagas publicadas. Encerre uma vaga antes de publicar outra.",
+          true
+        );
+        return;
+      }
+
+      throw error;
+    }
 
     showMessage("Vaga publicada com sucesso!");
+
     form.reset();
     await loadCategories();
 
   } catch (error) {
     console.error("ERRO AO PUBLICAR:", error);
-    showMessage(error.message || "Não foi possível publicar a vaga.", true);
+    showMessage(
+      error.message || "Não foi possível publicar a vaga.",
+      true
+    );
 
   } finally {
     submitButton.disabled = false;
