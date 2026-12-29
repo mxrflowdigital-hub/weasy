@@ -837,3 +837,38 @@
   .company-action-links .company-secondary-button { width: 100%; box-sizing: border-box; }
   .company-member-toggle { margin-left: 0; }
 }
+
+/* CALENDARIO DA AGENDA */
+.company-calendar-card { padding: 24px; }
+.company-calendar-toolbar { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:22px; }
+.company-calendar-toolbar h3 { margin:0 0 5px; color:#222f50; font-size:20px; }
+.company-calendar-toolbar p { margin:0; color:#778399; font-size:13px; }
+.company-calendar-nav { display:flex; align-items:center; gap:8px; }
+.company-calendar-nav button { min-width:38px; height:36px; padding:0 12px; border:1px solid #dfe7f3; border-radius:8px; background:#f5f8ff; color:#2875ed; font:inherit; font-weight:700; cursor:pointer; }
+.company-calendar-nav button:hover { background:#eaf2ff; }
+.company-calendar-weekdays,.company-calendar-grid { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:8px; }
+.company-calendar-weekdays { margin-bottom:8px; text-align:center; color:#778399; font-size:12px; font-weight:700; }
+.company-calendar-day,.company-calendar-empty { min-height:82px; border-radius:10px; }
+.company-calendar-day { display:flex; flex-direction:column; align-items:flex-start; gap:9px; padding:11px; border:1px solid #e8edf5; background:#fff; color:#273653; text-align:left; cursor:pointer; transition:background .15s,border-color .15s; }
+.company-calendar-day:hover { border-color:#9bbcf5; background:#f7faff; }
+.company-calendar-day.is-today { border-color:#2875ed; }
+.company-calendar-day.is-selected { border-color:#2875ed; background:#edf4ff; box-shadow:inset 0 0 0 1px #2875ed; }
+.company-calendar-day-number { font-size:14px; font-weight:700; }
+.company-calendar-event-count { padding:3px 7px; border-radius:20px; background:#dceaff; color:#2165cb; font-size:10px; font-weight:700; }
+.company-calendar-day.has-events { background:#f8fbff; }
+.company-event-details-card { margin-top:18px; }
+.company-calendar-empty-message { margin:0; padding:8px 0; color:#778399; font-size:13px; }
+.company-event-actions,.company-event-form-actions { display:flex; align-items:center; gap:8px; }
+.company-event-actions button:last-child { color:#c03945; background:#fff6f6; border-color:#f2dada; }
+.company-secondary-button { padding:10px 15px; border:1px solid #dfe7f3; border-radius:8px; background:#f5f8ff; color:#52627d; font:inherit; font-size:13px; font-weight:700; cursor:pointer; }
+#companyEventEditor { margin-top:18px; scroll-margin-top:20px; }
+#companyEventEditor[hidden] { display:none; }
+@media (max-width:700px) {
+  .company-calendar-card { padding:16px; }
+  .company-calendar-toolbar { align-items:flex-start; flex-direction:column; }
+  .company-calendar-day,.company-calendar-empty { min-height:60px; }
+  .company-calendar-day { padding:7px; gap:6px; }
+  .company-calendar-event-count { font-size:9px; padding:2px 5px; }
+  .company-calendar-weekdays,.company-calendar-grid { gap:4px; }
+  .company-event-item { align-items:flex-start; }
+}

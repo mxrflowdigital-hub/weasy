@@ -579,21 +579,40 @@ form.addEventListener("submit", async event => {
 });
 
 /* =========================================
-   AGENDA — CARREGAR EVENTOS
+   AGENDA — CALENDÁRIO E COMPROMISSOS
 ========================================= */
+
+let companyEvents = [];
+let calendarMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+let selectedCalendarDate = localDateKey(new Date());
+let editingEventId = null;
+
+function localDateKey(date) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+function eventDateKey(value) {
+  const date = new Date(value);
+  return localDateKey(date);
+}
+
+function formatEventTime(value) {
+  return new Date(value).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+}
 
 async function loadCompanyEvents() {
   const list = document.querySelector("#companyEventsList");
-
   if (!list) return;
-
   if (!companyId) {
     list.textContent = "Salve os dados da empresa antes de usar a agenda.";
+    renderCompanyCalendar();
     return;
   }
 
   list.textContent = "Carregando compromissos...";
-
   const { data: events, error } = await db
     .from("company_events")
     .select("*")
@@ -606,84 +625,129 @@ async function loadCompanyEvents() {
     return;
   }
 
-  list.replaceChildren();
+  companyEvents = events || [];
+  renderCompanyCalendar();
+  renderSelectedDayEvents();
+}
 
-  if (!events || !events.length) {
-    list.textContent = "Nenhum compromisso cadastrado.";
+function renderCompanyCalendar() {
+  const grid = document.querySelector("#companyCalendarGrid");
+  const title = document.querySelector("#calendarMonthTitle");
+  if (!grid || !title) return;
+
+  title.textContent = calendarMonth.toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
+  title.textContent = title.textContent.charAt(0).toLocaleUpperCase("pt-BR") + title.textContent.slice(1);
+  grid.replaceChildren();
+
+  const firstWeekday = calendarMonth.getDay();
+  const daysInMonth = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth() + 1, 0).getDate();
+  const todayKey = localDateKey(new Date());
+
+  for (let i = 0; i < firstWeekday; i++) {
+    const blank = createElement("div", undefined, "company-calendar-empty");
+    blank.setAttribute("aria-hidden", "true");
+    grid.appendChild(blank);
+  }
+
+  for (let day = 1; day <= daysInMonth; day++) {
+    const date = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth(), day);
+    const key = localDateKey(date);
+    const dayEvents = companyEvents.filter(item => eventDateKey(item.starts_at) === key);
+    const button = createElement("button", undefined, "company-calendar-day");
+    button.type = "button";
+    button.setAttribute("aria-label", `${day} de ${calendarMonth.toLocaleDateString("pt-BR", { month: "long" })}, ${dayEvents.length} compromisso(s)`);
+    if (key === todayKey) button.classList.add("is-today");
+    if (key === selectedCalendarDate) button.classList.add("is-selected");
+    button.appendChild(createElement("span", String(day), "company-calendar-day-number"));
+    if (dayEvents.length) {
+      button.appendChild(createElement("span", `${dayEvents.length} ${dayEvents.length === 1 ? "evento" : "eventos"}`, "company-calendar-event-count"));
+      button.classList.add("has-events");
+    }
+    button.addEventListener("click", () => {
+      selectedCalendarDate = key;
+      renderCompanyCalendar();
+      renderSelectedDayEvents();
+    });
+    grid.appendChild(button);
+  }
+}
+
+function renderSelectedDayEvents() {
+  const list = document.querySelector("#companyEventsList");
+  const heading = document.querySelector("#selectedDateTitle");
+  if (!list) return;
+
+  const [year, month, day] = selectedCalendarDate.split("-").map(Number);
+  const selectedDate = new Date(year, month - 1, day);
+  if (heading) heading.textContent = `Compromissos de ${selectedDate.toLocaleDateString("pt-BR", { day: "2-digit", month: "long", year: "numeric" })}`;
+
+  const dayEvents = companyEvents.filter(item => eventDateKey(item.starts_at) === selectedCalendarDate);
+  list.replaceChildren();
+  if (!dayEvents.length) {
+    list.appendChild(createElement("p", "Nenhum compromisso neste dia.", "company-calendar-empty-message"));
     return;
   }
 
-  events.forEach(event => {
-    const item = createElement(
-      "article",
-      undefined,
-      "company-event-item"
-    );
-
+  dayEvents.forEach(item => {
+    const card = createElement("article", undefined, "company-event-item");
     const info = createElement("div");
+    const timeText = item.ends_at
+      ? `${formatEventTime(item.starts_at)} – ${formatEventTime(item.ends_at)}`
+      : formatEventTime(item.starts_at);
+    info.append(createElement("h4", item.title), createElement("p", timeText));
+    if (item.description) info.appendChild(createElement("p", item.description));
 
-    const date = new Date(event.starts_at);
-
-    info.append(
-      createElement("h4", event.title),
-      createElement(
-        "p",
-        date.toLocaleString("pt-BR", {
-          dateStyle: "short",
-          timeStyle: "short"
-        })
-      )
-    );
-
-    if (event.description) {
-      info.append(
-        createElement("p", event.description)
-      );
-    }
-
-    const deleteButton = createElement(
-      "button",
-      "Excluir compromisso"
-    );
-
+    const actions = createElement("div", undefined, "company-event-actions");
+    const editButton = createElement("button", "Editar");
+    editButton.type = "button";
+    editButton.addEventListener("click", () => openEventEditor(item));
+    const deleteButton = createElement("button", "Excluir");
     deleteButton.type = "button";
-
     deleteButton.addEventListener("click", async () => {
       if (!confirm("Deseja excluir este compromisso?")) return;
-
-      const { error: deleteError } = await db
-        .from("company_events")
-        .delete()
-        .eq("id", event.id)
-        .eq("company_id", companyId);
-
-      if (deleteError) {
+      const { error } = await db.from("company_events").delete().eq("id", item.id).eq("company_id", companyId);
+      if (error) {
+        console.error(error);
         alert("Não foi possível excluir o compromisso.");
-        console.error(deleteError);
         return;
       }
-
       await loadCompanyEvents();
     });
-
-    item.append(info, deleteButton);
-    list.appendChild(item);
+    actions.append(editButton, deleteButton);
+    card.append(info, actions);
+    list.appendChild(card);
   });
 }
 
-/* =========================================
-   AGENDA — SALVAR EVENTO
-========================================= */
+function openEventEditor(item = null) {
+  const editor = document.querySelector("#companyEventEditor");
+  const form = document.querySelector("#companyEventForm");
+  if (!editor || !form) return;
+  editingEventId = item ? item.id : null;
+  document.querySelector("#eventEditorTitle").textContent = item ? "Editar compromisso" : "Novo compromisso";
+  document.querySelector("#eventTitle").value = item?.title || "";
+  document.querySelector("#eventStart").value = item ? toLocalInputValue(item.starts_at) : `${selectedCalendarDate}T09:00`;
+  document.querySelector("#eventEnd").value = item?.ends_at ? toLocalInputValue(item.ends_at) : "";
+  document.querySelector("#eventDescription").value = item?.description || "";
+  const message = document.querySelector("#eventMessage");
+  message.textContent = "";
+  message.classList.remove("error");
+  editor.hidden = false;
+  editor.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function toLocalInputValue(value) {
+  const date = new Date(value);
+  const pad = number => String(number).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
 
 const eventForm = document.querySelector("#companyEventForm");
-
 if (eventForm) {
   eventForm.addEventListener("submit", async event => {
     event.preventDefault();
-
     const eventMessage = document.querySelector("#eventMessage");
     const submitButton = eventForm.querySelector("button[type='submit']");
-
     if (!companyId) {
       eventMessage.textContent = "Salve os dados da empresa primeiro.";
       eventMessage.classList.add("error");
@@ -693,52 +757,69 @@ if (eventForm) {
     const title = document.querySelector("#eventTitle").value.trim();
     const startsAt = document.querySelector("#eventStart").value;
     const endsAt = document.querySelector("#eventEnd").value;
-    const description =
-      document.querySelector("#eventDescription").value.trim();
-
+    const description = document.querySelector("#eventDescription").value.trim();
     if (endsAt && new Date(endsAt) < new Date(startsAt)) {
-      eventMessage.textContent =
-        "O horário de término não pode ser anterior ao início.";
+      eventMessage.textContent = "O horário de término não pode ser anterior ao início.";
       eventMessage.classList.add("error");
       return;
     }
 
     submitButton.disabled = true;
     submitButton.textContent = "Salvando...";
-
     try {
-      const { error } = await db
-        .from("company_events")
-        .insert({
-          company_id: companyId,
-          title,
-          description,
-          starts_at: new Date(startsAt).toISOString(),
-          ends_at: endsAt ? new Date(endsAt).toISOString() : null,
-          created_by: currentUser.id
-        });
+      const payload = {
+        company_id: companyId,
+        title,
+        description,
+        starts_at: new Date(startsAt).toISOString(),
+        ends_at: endsAt ? new Date(endsAt).toISOString() : null
+      };
+      let result;
+      if (editingEventId) {
+        result = await db.from("company_events").update(payload).eq("id", editingEventId).eq("company_id", companyId);
+      } else {
+        result = await db.from("company_events").insert({ ...payload, created_by: currentUser.id });
+      }
+      if (result.error) throw result.error;
 
-      if (error) throw error;
-
+      selectedCalendarDate = startsAt.slice(0, 10);
+      calendarMonth = new Date(Number(selectedCalendarDate.slice(0, 4)), Number(selectedCalendarDate.slice(5, 7)) - 1, 1);
       eventForm.reset();
-
-      eventMessage.classList.remove("error");
-      eventMessage.textContent = "Compromisso salvo com sucesso!";
-
+      document.querySelector("#companyEventEditor").hidden = true;
+      editingEventId = null;
       await loadCompanyEvents();
-
     } catch (error) {
       console.error(error);
+      eventMessage.textContent = "Não foi possível salvar o compromisso.";
       eventMessage.classList.add("error");
-      eventMessage.textContent =
-        "Não foi possível salvar o compromisso.";
-
     } finally {
       submitButton.disabled = false;
       submitButton.textContent = "Salvar compromisso";
     }
   });
 }
+
+document.querySelector("#newEventButton")?.addEventListener("click", () => openEventEditor());
+document.querySelector("#cancelEventButton")?.addEventListener("click", () => {
+  document.querySelector("#companyEventEditor").hidden = true;
+  eventForm?.reset();
+  editingEventId = null;
+});
+document.querySelector("#calendarPrev")?.addEventListener("click", () => {
+  calendarMonth = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth() - 1, 1);
+  renderCompanyCalendar();
+});
+document.querySelector("#calendarNext")?.addEventListener("click", () => {
+  calendarMonth = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth() + 1, 1);
+  renderCompanyCalendar();
+});
+document.querySelector("#calendarToday")?.addEventListener("click", () => {
+  const today = new Date();
+  calendarMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+  selectedCalendarDate = localDateKey(today);
+  renderCompanyCalendar();
+  renderSelectedDayEvents();
+});
 
 /* =========================================
    EQUIPE — LISTAR USUÁRIOS

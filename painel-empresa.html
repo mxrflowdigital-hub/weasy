@@ -203,74 +203,53 @@
     </section>
 
     <!-- AGENDA -->
-
     <section class="company-tab-panel" id="agendaPanel">
-
       <div class="company-page-intro">
         <div>
           <h2>Agenda empresarial</h2>
           <p>Organize entrevistas, reuniões e compromissos da equipe.</p>
         </div>
+        <button type="button" class="company-primary-button" id="newEventButton">+ Novo compromisso</button>
       </div>
 
-      <section class="company-panel-card">
-
-        <div class="panel-card-heading">
+      <section class="company-panel-card company-calendar-card">
+        <div class="company-calendar-toolbar">
           <div>
-            <h3>Novo compromisso</h3>
-            <p>Registre um evento para sua empresa.</p>
+            <h3 id="calendarMonthTitle">Calendário</h3>
+            <p>Selecione um dia para visualizar os compromissos.</p>
+          </div>
+          <div class="company-calendar-nav">
+            <button type="button" id="calendarPrev" aria-label="Mês anterior">‹</button>
+            <button type="button" id="calendarToday">Hoje</button>
+            <button type="button" id="calendarNext" aria-label="Próximo mês">›</button>
           </div>
         </div>
+        <div class="company-calendar-weekdays" aria-hidden="true">
+          <span>Dom</span><span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span><span>Sáb</span>
+        </div>
+        <div id="companyCalendarGrid" class="company-calendar-grid" aria-label="Calendário mensal"></div>
+      </section>
 
+      <section class="company-panel-card company-event-details-card">
+        <div class="panel-card-heading">
+          <div><h3 id="selectedDateTitle">Compromissos do dia</h3><p>Eventos registrados pela sua empresa.</p></div>
+        </div>
+        <div id="companyEventsList">Seus compromissos aparecerão aqui.</div>
+      </section>
+
+      <section class="company-panel-card" id="companyEventEditor" hidden>
+        <div class="panel-card-heading"><div><h3 id="eventEditorTitle">Novo compromisso</h3><p>Preencha os dados do compromisso.</p></div></div>
         <form id="companyEventForm">
-
-          <div class="company-field">
-            <label for="eventTitle">Título do compromisso</label>
-            <input id="eventTitle" type="text" maxlength="120" required placeholder="Ex.: Entrevista com candidato">
-          </div>
-
+          <div class="company-field"><label for="eventTitle">Título do compromisso</label><input id="eventTitle" type="text" maxlength="120" required placeholder="Ex.: Entrevista com candidato"></div>
           <div class="company-grid">
-
-            <div class="company-field">
-              <label for="eventStart">Data e horário de início</label>
-              <input id="eventStart" type="datetime-local" required>
-            </div>
-
-            <div class="company-field">
-              <label for="eventEnd">Data e horário de término</label>
-              <input id="eventEnd" type="datetime-local">
-            </div>
-
+            <div class="company-field"><label for="eventStart">Data e horário de início</label><input id="eventStart" type="datetime-local" required></div>
+            <div class="company-field"><label for="eventEnd">Data e horário de término</label><input id="eventEnd" type="datetime-local"></div>
           </div>
-
-          <div class="company-field">
-            <label for="eventDescription">Descrição</label>
-            <textarea id="eventDescription" maxlength="1000" placeholder="Detalhes do compromisso..."></textarea>
-          </div>
-
-          <button type="submit" class="company-primary-button">
-            Salvar compromisso
-          </button>
-
+          <div class="company-field"><label for="eventDescription">Descrição</label><textarea id="eventDescription" maxlength="1000" placeholder="Detalhes do compromisso..."></textarea></div>
+          <div class="company-event-form-actions"><button type="submit" class="company-primary-button">Salvar compromisso</button><button type="button" class="company-secondary-button" id="cancelEventButton">Cancelar</button></div>
           <p id="eventMessage" role="status"></p>
-
         </form>
-
       </section>
-
-      <section class="company-panel-card">
-        <div class="panel-card-heading">
-          <div>
-            <h3>Próximos compromissos</h3>
-            <p>Eventos registrados pela sua empresa.</p>
-          </div>
-        </div>
-
-        <div id="companyEventsList">
-          Seus compromissos aparecerão aqui.
-        </div>
-      </section>
-
     </section>
 
     <!-- CONFIGURAÇÕES -->
