@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -18,237 +17,458 @@
 
 <body class="company-page">
 
-  <div class="company-layout">
+<div class="company-layout">
 
-    <aside class="company-sidebar">
-      <a href="index.html" class="company-brand">WEASY</a>
+  <aside class="company-sidebar">
+    <a href="index.html" class="company-brand">WEASY</a>
 
-      <div class="sidebar-label">MENU PRINCIPAL</div>
+    <div class="sidebar-label">MENU PRINCIPAL</div>
 
-      <nav class="company-navigation">
-        <button class="company-nav-item active" type="button" data-company-tab="dashboard">
-          <span>▦</span> Dashboard
-        </button>
+    <nav class="company-navigation">
+      <button class="company-nav-item active" type="button" data-company-tab="dashboard">
+        <span>▦</span> Dashboard
+      </button>
 
-        <button class="company-nav-item" type="button" data-company-tab="jobs">
-          <span>▤</span> Vagas
-        </button>
-      </nav>
+      <button class="company-nav-item" type="button" data-company-tab="jobs">
+        <span>▤</span> Vagas
+      </button>
 
-      <div class="sidebar-bottom">
-        <div class="sidebar-company-info">
-          <strong>Área empresarial</strong>
-          <span>Gestão de talentos</span>
-        </div>
+      <button class="company-nav-item" type="button" data-company-tab="agenda">
+        <span>▣</span> Agenda
+      </button>
 
-        <button id="logoutButton" class="sidebar-logout" type="button">
-          Sair da conta
-        </button>
+      <button class="company-nav-item" type="button" data-company-tab="settings">
+        <span>⚙</span> Configurações
+      </button>
+    </nav>
+
+    <div class="sidebar-bottom">
+      <div class="sidebar-company-info">
+        <strong id="sidebarCompanyName">Área empresarial</strong>
+        <span>Gestão de talentos</span>
       </div>
-    </aside>
 
-    <main class="company-content">
+      <button id="logoutButton" class="sidebar-logout" type="button">
+        Sair da conta
+      </button>
+    </div>
+  </aside>
 
-      <header class="company-topbar">
+  <main class="company-content">
+
+    <header class="company-topbar">
+      <div>
+        <span class="topbar-eyebrow">WEASY • EMPRESAS</span>
+        <h1 id="companyPageTitle">Dashboard</h1>
+      </div>
+
+      <div class="topbar-status">
+        <span class="status-dot"></span>
+        Painel empresarial
+      </div>
+    </header>
+
+    <!-- DASHBOARD -->
+
+    <section class="company-tab-panel active" id="dashboardPanel">
+
+      <div class="company-page-intro">
         <div>
-          <span class="topbar-eyebrow">WEASY • EMPRESAS</span>
-          <h1 id="companyPageTitle">Dashboard</h1>
+          <h2>Visão geral</h2>
+          <p>Acompanhe os resultados e a atividade das suas vagas.</p>
         </div>
-        <div class="topbar-status">
-          <span class="status-dot"></span>
-          Painel empresarial
-        </div>
-      </header>
 
-      <!-- DASHBOARD -->
-      <section class="company-tab-panel active" id="dashboardPanel">
+        <a href="publicar-vaga.html" class="company-primary-button">
+          + Publicar nova vaga
+        </a>
+      </div>
 
-        <div class="company-page-intro">
+      <div class="company-action-links">
+        <a href="candidatos-empresa.html" class="company-primary-button">
+          Buscar candidatos
+        </a>
+
+        <a href="candidatos-empresa.html" class="company-primary-button">
+          Ver currículos
+        </a>
+      </div>
+
+      <div class="company-metrics">
+
+        <article class="company-metric-card">
+          <div class="metric-icon blue">▤</div>
+          <span>Vagas publicadas</span>
+          <strong id="jobsCount">0</strong>
+          <small id="publishedJobsLimit">Limite de 50 vagas por empresa</small>
+        </article>
+
+        <article class="company-metric-card">
+          <div class="metric-icon green">♙</div>
+          <span>Candidaturas recebidas</span>
+          <strong id="applicationsCount">0</strong>
+          <small>Total de candidatos recebidos</small>
+        </article>
+
+        <article class="company-metric-card">
+          <div class="metric-icon orange">◷</div>
+          <span>Vagas sem candidatos</span>
+          <strong id="emptyJobsCount">—</strong>
+          <small>Vagas que ainda não receberam candidaturas</small>
+        </article>
+
+      </div>
+
+      <section class="company-panel-card">
+        <div class="panel-card-heading">
           <div>
-            <h2>Visão geral</h2>
-            <p>Acompanhe os resultados e a atividade das suas vagas.</p>
+            <h3>Candidaturas por vaga</h3>
+            <p>Compare o número de candidaturas recebidas em cada oportunidade.</p>
           </div>
-          <a href="publicar-vaga.html" class="company-primary-button">
-            + Publicar nova vaga
-          </a>
         </div>
 
-        <div class="company-metrics">
+        <div class="company-chart-container">
+          <canvas id="applicationsChart" role="img" aria-label="Gráfico de candidaturas por vaga"></canvas>
+          <p id="chartEmptyMessage" hidden>
+            Ainda não existem candidaturas suficientes para exibir o gráfico.
+          </p>
+        </div>
+      </section>
 
-          <article class="company-metric-card">
-            <div class="metric-icon blue">▤</div>
-            <span>Vagas publicadas</span>
-            <strong id="jobsCount">0</strong>
-            <small>Total de vagas da empresa</small>
-          </article>
+      <section class="company-panel-card">
+        <div class="panel-card-heading">
+          <div>
+            <h3>Atividade das vagas</h3>
+            <p>Acompanhe as oportunidades cadastradas na plataforma.</p>
+          </div>
 
-          <article class="company-metric-card">
-            <div class="metric-icon green">♙</div>
-            <span>Candidaturas recebidas</span>
-            <strong id="applicationsCount">0</strong>
-            <small>Total de candidatos recebidos</small>
-          </article>
-
-          <article class="company-metric-card">
-            <div class="metric-icon orange">◷</div>
-            <span>Vagas sem candidatos</span>
-            <strong id="emptyJobsCount">—</strong>
-            <small>Vagas que ainda não receberam candidaturas</small>
-          </article>
-
+          <button class="company-text-button" type="button" data-company-tab="jobs">
+            Ver todas as vagas →
+          </button>
         </div>
 
-        <!-- GRÁFICO DE CANDIDATURAS -->
-        <section class="company-panel-card">
-          <div class="panel-card-heading">
-            <div>
-              <h3>Candidaturas por vaga</h3>
-              <p>Compare o número de candidaturas recebidas em cada oportunidade.</p>
+        <div id="dashboardRecentJobs" class="dashboard-recent-jobs">
+          Suas vagas aparecerão aqui.
+        </div>
+      </section>
+
+    </section>
+
+    <!-- VAGAS -->
+
+    <section class="company-tab-panel" id="jobsPanel">
+
+      <div class="company-page-intro">
+        <div>
+          <h2>Gestão de vagas</h2>
+          <p>Gerencie suas oportunidades e acompanhe os candidatos.</p>
+        </div>
+
+        <a href="publicar-vaga.html" class="company-primary-button">
+          + Publicar nova vaga
+        </a>
+      </div>
+
+      <section class="company-panel-card">
+
+        <div class="panel-card-heading">
+          <div>
+            <h3>Atividade das vagas</h3>
+            <p>Acompanhe seu limite de publicação.</p>
+          </div>
+
+          <strong id="jobsLimitDisplay">0/50 vagas</strong>
+        </div>
+
+        <div class="company-jobs-tabs">
+          <button type="button" class="company-jobs-filter active" data-job-filter="published">
+            Ativas
+          </button>
+
+          <button type="button" class="company-jobs-filter" data-job-filter="closed">
+            Congeladas
+          </button>
+
+          <button type="button" class="company-jobs-filter" data-job-filter="all">
+            Todas
+          </button>
+        </div>
+
+        <div id="companyJobsList">
+          Carregando vagas...
+        </div>
+
+      </section>
+    </section>
+
+    <!-- AGENDA -->
+
+    <section class="company-tab-panel" id="agendaPanel">
+
+      <div class="company-page-intro">
+        <div>
+          <h2>Agenda empresarial</h2>
+          <p>Organize entrevistas, reuniões e compromissos da equipe.</p>
+        </div>
+      </div>
+
+      <section class="company-panel-card">
+
+        <div class="panel-card-heading">
+          <div>
+            <h3>Novo compromisso</h3>
+            <p>Registre um evento para sua empresa.</p>
+          </div>
+        </div>
+
+        <form id="companyEventForm">
+
+          <div class="company-field">
+            <label for="eventTitle">Título do compromisso</label>
+            <input id="eventTitle" type="text" maxlength="120" required placeholder="Ex.: Entrevista com candidato">
+          </div>
+
+          <div class="company-grid">
+
+            <div class="company-field">
+              <label for="eventStart">Data e horário de início</label>
+              <input id="eventStart" type="datetime-local" required>
             </div>
-          </div>
 
-          <div class="company-chart-container">
-            <canvas id="applicationsChart" role="img" aria-label="Gráfico de barras com candidaturas recebidas por vaga"></canvas>
-            <p id="chartEmptyMessage" hidden>
-              Ainda não existem candidaturas suficientes para exibir o gráfico.
-            </p>
-          </div>
-        </section>
-
-        <section class="company-panel-card">
-          <div class="panel-card-heading">
-            <div>
-              <h3>Atividade das vagas</h3>
-              <p>Acompanhe as oportunidades cadastradas na plataforma.</p>
+            <div class="company-field">
+              <label for="eventEnd">Data e horário de término</label>
+              <input id="eventEnd" type="datetime-local">
             </div>
-            <button class="company-text-button" type="button" data-company-tab="jobs">
-              Ver todas as vagas →
-            </button>
+
           </div>
 
-          <div id="dashboardRecentJobs" class="dashboard-recent-jobs">
-            Suas vagas aparecerão aqui.
-          </div>
-        </section>
-
-        <section class="company-panel-card">
-          <div class="panel-card-heading">
-            <div>
-              <h3>Dados da empresa</h3>
-              <p>Mantenha as informações da sua organização atualizadas.</p>
-            </div>
+          <div class="company-field">
+            <label for="eventDescription">Descrição</label>
+            <textarea id="eventDescription" maxlength="1000" placeholder="Detalhes do compromisso..."></textarea>
           </div>
 
-          <form id="companyForm">
+          <button type="submit" class="company-primary-button">
+            Salvar compromisso
+          </button>
+
+          <p id="eventMessage" role="status"></p>
+
+        </form>
+
+      </section>
+
+      <section class="company-panel-card">
+        <div class="panel-card-heading">
+          <div>
+            <h3>Próximos compromissos</h3>
+            <p>Eventos registrados pela sua empresa.</p>
+          </div>
+        </div>
+
+        <div id="companyEventsList">
+          Seus compromissos aparecerão aqui.
+        </div>
+      </section>
+
+    </section>
+
+    <!-- CONFIGURAÇÕES -->
+
+    <section class="company-tab-panel" id="settingsPanel">
+
+      <div class="company-page-intro">
+        <div>
+          <h2>Configurações</h2>
+          <p>Gerencie os dados e os acessos da sua empresa.</p>
+        </div>
+      </div>
+
+      <!-- DADOS DA EMPRESA -->
+
+      <section class="company-panel-card">
+
+        <div class="panel-card-heading">
+          <div>
+            <h3>Dados da empresa</h3>
+            <p>Atualize as informações da sua organização.</p>
+          </div>
+        </div>
+
+        <form id="companyForm">
+
+          <div class="company-grid">
 
             <div class="company-field">
               <label for="companyName">Nome da empresa</label>
               <input id="companyName" type="text" required>
             </div>
 
-            <div class="company-grid">
-              <div class="company-field">
-                <label for="companyCnpj">CNPJ</label>
-                <input id="companyCnpj" type="text">
-              </div>
-
-              <div class="company-field">
-                <label for="companyCity">Cidade</label>
-                <input id="companyCity" type="text">
-              </div>
-
-              <div class="company-field">
-                <label for="companyState">Estado (UF)</label>
-                <input id="companyState" type="text" maxlength="2">
-              </div>
-
-              <div class="company-field">
-                <label for="companyWebsite">Site da empresa</label>
-                <input id="companyWebsite" type="url">
-              </div>
+            <div class="company-field">
+              <label for="companyCnpj">CNPJ</label>
+              <input id="companyCnpj" type="text">
             </div>
 
             <div class="company-field">
-              <label for="companyDescription">Descrição da empresa</label>
-              <textarea id="companyDescription"></textarea>
+              <label for="companyCity">Cidade</label>
+              <input id="companyCity" type="text">
             </div>
 
-            <button class="company-primary-button" type="submit">
-              Salvar dados da empresa
-            </button>
+            <div class="company-field">
+              <label for="companyState">Estado</label>
+              <input id="companyState" type="text" maxlength="2">
+            </div>
 
-            <p id="companyMessage" role="status"></p>
-          </form>
-        </section>
+          </div>
+
+          <div class="company-field">
+            <label for="companyWebsite">Site da empresa</label>
+            <input id="companyWebsite" type="url">
+          </div>
+
+          <div class="company-field">
+            <label for="companyDescription">Descrição da empresa</label>
+            <textarea id="companyDescription"></textarea>
+          </div>
+
+          <button type="submit" class="company-primary-button">
+            Salvar dados da empresa
+          </button>
+
+          <p id="companyMessage" role="status"></p>
+
+        </form>
+      </section>
+
+      <!-- EQUIPE -->
+
+      <section class="company-panel-card">
+
+        <div class="panel-card-heading">
+          <div>
+            <h3>Usuários da empresa</h3>
+            <p>Gerencie os acessos dos funcionários à plataforma.</p>
+          </div>
+        </div>
+
+        <form id="companyMemberForm">
+
+          <div class="company-grid">
+
+            <div class="company-field">
+              <label for="memberEmail">E-mail do funcionário</label>
+              <input id="memberEmail" type="email" required placeholder="funcionario@empresa.com">
+            </div>
+
+            <div class="company-field">
+              <label for="memberRole">Permissão</label>
+              <select id="memberRole" required>
+                <option value="recruiter">Recrutador</option>
+                <option value="viewer">Somente visualização</option>
+              </select>
+            </div>
+
+          </div>
+
+          <button type="submit" class="company-primary-button">
+            + Adicionar usuário
+          </button>
+
+          <p id="memberMessage" role="status"></p>
+
+        </form>
+
+        <div id="companyMembersList">
+          Os usuários vinculados à empresa aparecerão aqui.
+        </div>
 
       </section>
 
-      <!-- VAGAS -->
-      <section class="company-tab-panel" id="jobsPanel">
+      <!-- PRIVACIDADE -->
 
-        <div class="company-page-intro">
+      <section class="company-panel-card">
+
+        <div class="panel-card-heading">
           <div>
-            <h2>Gestão de vagas</h2>
-            <p>Gerencie suas oportunidades e acompanhe os candidatos.</p>
+            <h3>Privacidade e proteção de dados</h3>
+            <p>Consulte as informações sobre o tratamento de dados na Weasy.</p>
           </div>
+        </div>
 
-          <a href="publicar-vaga.html" class="company-primary-button">
-            + Publicar nova vaga
+        <p>
+          Os dados pessoais dos candidatos devem ser utilizados exclusivamente
+          para finalidades legítimas relacionadas aos processos seletivos,
+          respeitando a legislação de proteção de dados aplicável.
+        </p>
+
+        <div class="company-privacy-links">
+          <a href="privacidade.html" target="_blank" rel="noopener">
+            Política de Privacidade
+          </a>
+
+          <a href="termos.html" target="_blank" rel="noopener">
+            Termos de Uso
           </a>
         </div>
 
-        <section class="company-panel-card">
-          <div class="panel-card-heading">
-            <div>
-              <h3>Minhas vagas</h3>
-              <p>Visualize suas vagas e gerencie os processos seletivos.</p>
-            </div>
-          </div>
-
-          <div id="companyJobsList">
-            Carregando vagas...
-          </div>
-        </section>
-
       </section>
 
-    </main>
-  </div>
+    </section>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="config.js"></script>
-  <script src="supabase-client.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <script src="empresa.js"></script>
+  </main>
+</div>
 
-  <script>
-    document.querySelectorAll("[data-company-tab]").forEach(button => {
-      button.addEventListener("click", () => {
-        const tab = button.dataset.companyTab;
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="supabase-client.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="empresa.js"></script>
 
-        document.querySelectorAll(".company-tab-panel").forEach(panel => {
-          panel.classList.remove("active");
-        });
+<script>
+  const tabButtons = document.querySelectorAll("[data-company-tab]");
+  const tabPanels = document.querySelectorAll(".company-tab-panel");
 
-        document.querySelectorAll(".company-nav-item").forEach(item => {
-          item.classList.remove("active");
-        });
+  const tabTitles = {
+    dashboard: "Dashboard",
+    jobs: "Vagas",
+    agenda: "Agenda",
+    settings: "Configurações"
+  };
 
-        document.getElementById(
-          tab === "jobs" ? "jobsPanel" : "dashboardPanel"
-        ).classList.add("active");
+  function openCompanyTab(tab) {
+    tabPanels.forEach(panel => panel.classList.remove("active"));
 
-        document.querySelectorAll(".company-nav-item").forEach(item => {
-          if (item.dataset.companyTab === tab) {
-            item.classList.add("active");
-          }
-        });
-
-        document.getElementById("companyPageTitle").textContent =
-          tab === "jobs" ? "Vagas" : "Dashboard";
-      });
+    document.querySelectorAll(".company-nav-item").forEach(button => {
+      button.classList.toggle("active", button.dataset.companyTab === tab);
     });
-  </script>
+
+    const panel = document.getElementById(tab + "Panel");
+
+    if (panel) {
+      panel.classList.add("active");
+      document.getElementById("companyPageTitle").textContent =
+        tabTitles[tab] || "Painel empresarial";
+    }
+  }
+
+  tabButtons.forEach(button => {
+    button.addEventListener("click", () => {
+      openCompanyTab(button.dataset.companyTab);
+    });
+  });
+
+  document.querySelectorAll("[data-job-filter]").forEach(button => {
+    button.addEventListener("click", () => {
+      document.querySelectorAll("[data-job-filter]").forEach(item => {
+        item.classList.remove("active");
+      });
+
+      button.classList.add("active");
+
+      document.dispatchEvent(new CustomEvent("weasy:job-filter", {
+        detail: { filter: button.dataset.jobFilter }
+      }));
+    });
+  });
+</script>
 
 </body>
 </html>

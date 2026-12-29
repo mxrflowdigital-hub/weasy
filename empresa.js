@@ -1,4 +1,3 @@
-
 "use strict";
 
 const db = window.EMPREGOS_DB;
@@ -10,20 +9,41 @@ const logoutButton = document.querySelector("#logoutButton");
 let currentUser = null;
 let companyId = null;
 let applicationsChart = null;
+let companyJobs = [];
+let currentJobFilter = "published";
 
 function showMessage(text, error = false) {
+  if (!message) return;
   message.textContent = text;
   message.style.color = error ? "#dc3545" : "#2875ed";
 }
 
 function createElement(tag, text, className) {
   const element = document.createElement(tag);
+
   if (text !== undefined) element.textContent = text;
   if (className) element.className = className;
+
   return element;
 }
 
-/* GRÁFICO DE CANDIDATURAS */
+/* =========================================
+   NOME DA EMPRESA
+========================================= */
+
+function updateCompanyName(name) {
+  const companyName = name || "Área empresarial";
+
+  const sidebarName = document.querySelector("#sidebarCompanyName");
+  const eyebrow = document.querySelector(".topbar-eyebrow");
+
+  if (sidebarName) sidebarName.textContent = companyName;
+  if (eyebrow) eyebrow.textContent = `WEASY • ${companyName}`;
+}
+
+/* =========================================
+   GRÁFICO DE CANDIDATURAS
+========================================= */
 
 function renderApplicationsChart(jobs, applications) {
   const canvas = document.querySelector("#applicationsChart");
@@ -130,6 +150,10 @@ function renderApplicationsChart(jobs, applications) {
   });
 }
 
+/* =========================================
+   INICIALIZAÇÃO
+========================================= */
+
 async function initializeCompanyPage() {
   if (!db) {
     showMessage("Não foi possível conectar ao servidor.", true);
@@ -181,8 +205,14 @@ async function initializeCompanyPage() {
       document.querySelector("#companyDescription").value =
         company.description || "";
 
+      updateCompanyName(company.name);
+
       await loadCompanyJobs();
+      await loadCompanyEvents();
+      await loadCompanyMembers();
+
     } else {
+      updateCompanyName("Área empresarial");
       await loadCompanyJobs();
     }
 
@@ -191,6 +221,10 @@ async function initializeCompanyPage() {
     showMessage("Erro ao carregar a empresa: " + error.message, true);
   }
 }
+
+/* =========================================
+   CARREGAR VAGAS
+========================================= */
 
 async function loadCompanyJobs() {
   const list = document.querySelector("#companyJobsList");
@@ -205,6 +239,7 @@ async function loadCompanyJobs() {
     document.querySelector("#applicationsCount").textContent = "0";
     emptyJobsCount.textContent = "0";
 
+    updateJobsLimit(0);
     renderApplicationsChart([], []);
     return;
   }
@@ -225,14 +260,18 @@ async function loadCompanyJobs() {
     return;
   }
 
-  const publishedJobs = jobs.filter(
+  companyJobs = jobs || [];
+
+  const publishedJobs = companyJobs.filter(
     job => job.status === "published"
   );
 
   document.querySelector("#jobsCount").textContent =
     publishedJobs.length;
 
-  if (jobs.length === 0) {
+  updateJobsLimit(publishedJobs.length);
+
+  if (companyJobs.length === 0) {
     list.textContent = "Nenhuma vaga cadastrada.";
     recent.textContent = "Você ainda não cadastrou vagas.";
 
@@ -243,7 +282,7 @@ async function loadCompanyJobs() {
     return;
   }
 
-  const jobIds = jobs.map(job => job.id);
+  const jobIds = companyJobs.map(job => job.id);
 
   const { data: applications, error: applicationsError } = await db
     .from("applications")
@@ -256,18 +295,7 @@ async function loadCompanyJobs() {
     document.querySelector("#applicationsCount").textContent = "—";
     emptyJobsCount.textContent = "—";
 
-    const canvas = document.querySelector("#applicationsChart");
-    const emptyMessage = document.querySelector("#chartEmptyMessage");
-
-    if (applicationsChart) {
-      applicationsChart.destroy();
-      applicationsChart = null;
-    }
-
-    canvas.hidden = true;
-    emptyMessage.hidden = false;
-    emptyMessage.textContent =
-      "Não foi possível carregar os dados do gráfico.";
+    renderApplicationsChart([], []);
 
   } else {
     const applicationCounts = new Map();
@@ -282,56 +310,111 @@ async function loadCompanyJobs() {
     document.querySelector("#applicationsCount").textContent =
       applications.length;
 
-    const jobsWithoutCandidates = jobs.filter(
+    const jobsWithoutCandidates = companyJobs.filter(
       job => !applicationCounts.has(job.id)
     ).length;
 
     emptyJobsCount.textContent = jobsWithoutCandidates;
 
-    renderApplicationsChart(jobs, applications);
+    renderApplicationsChart(companyJobs, applications);
   }
 
-  const statusLabels = {
-    published: "Publicada",
-    draft: "Rascunho",
-    closed: "Encerrada"
-  };
+  renderRecentJobs(companyJobs);
+  renderJobsList();
+}
 
-  // ATIVIDADES RECENTES NO DASHBOARD
+/* =========================================
+   LIMITE DE 50 VAGAS
+========================================= */
+
+function updateJobsLimit(total) {
+  const display = document.querySelector("#jobsLimitDisplay");
+  const small = document.querySelector("#publishedJobsLimit");
+
+  if (display) display.textContent = `${total}/50 vagas`;
+  if (small) small.textContent = `${total} de 50 vagas publicadas`;
+}
+
+/* =========================================
+   ATIVIDADES RECENTES
+========================================= */
+
+function renderRecentJobs(jobs) {
+  const recent = document.querySelector("#dashboardRecentJobs");
+
+  recent.replaceChildren();
+
+  if (!jobs.length) {
+    recent.textContent = "Você ainda não cadastrou vagas.";
+    return;
+  }
 
   jobs.slice(0, 4).forEach(job => {
-    const item = createElement(
-      "article",
-      undefined,
-      "company-job-item"
-    );
+    const item = createElement("article", undefined, "company-job-item");
+
+    const location =
+      `${job.city || ""}${job.state ? " - " + job.state : ""}`;
 
     item.append(
-      createElement("h3", job.title),
-      createElement(
-        "p",
-        `${job.city || ""}${job.state ? " - " + job.state : ""}`
-      ),
+      createElement("h3", job.title || "Vaga sem título"),
+      createElement("p", location),
       createElement(
         "span",
-        statusLabels[job.status] || job.status,
+        getJobStatusLabel(job.status),
         "company-job-status"
       )
     );
 
     recent.appendChild(item);
   });
+}
 
-  // LISTA COMPLETA NA ABA VAGAS
+/* =========================================
+   FILTROS E LISTA DE VAGAS
+========================================= */
 
-  jobs.forEach(job => {
-    const card = createElement(
-      "article",
-      undefined,
-      "company-job-item"
+function getJobStatusLabel(status) {
+  const labels = {
+    published: "Ativa",
+    draft: "Rascunho",
+    closed: "Congelada",
+    frozen: "Congelada"
+  };
+
+  return labels[status] || status || "Indefinido";
+}
+
+function renderJobsList() {
+  const list = document.querySelector("#companyJobsList");
+
+  list.replaceChildren();
+
+  let filteredJobs = companyJobs;
+
+  if (currentJobFilter === "published") {
+    filteredJobs = companyJobs.filter(
+      job => job.status === "published"
     );
+  }
 
-    const title = createElement("h3", job.title);
+  if (currentJobFilter === "closed") {
+    filteredJobs = companyJobs.filter(
+      job => job.status === "closed" || job.status === "frozen"
+    );
+  }
+
+  if (!filteredJobs.length) {
+    list.textContent = "Nenhuma vaga encontrada nesta categoria.";
+    return;
+  }
+
+  filteredJobs.forEach(job => {
+    const card = createElement("article", undefined, "company-job-item");
+
+    const title = createElement(
+      "h3",
+      job.title || "Vaga sem título"
+    );
 
     const location = createElement(
       "p",
@@ -340,7 +423,7 @@ async function loadCompanyJobs() {
 
     const status = createElement(
       "span",
-      statusLabels[job.status] || job.status,
+      getJobStatusLabel(job.status),
       "company-job-status"
     );
 
@@ -357,18 +440,48 @@ async function loadCompanyJobs() {
         `candidatos-empresa.html?job=${encodeURIComponent(job.id)}`;
     });
 
+    const copyButton = createElement(
+      "button",
+      "Copiar link da vaga",
+      "company-pdf-button"
+    );
+
+    copyButton.type = "button";
+
+    copyButton.addEventListener("click", async () => {
+      const url = new URL("vaga.html", window.location.origin);
+      url.searchParams.set("id", job.id);
+
+      try {
+        await navigator.clipboard.writeText(url.href);
+        copyButton.textContent = "Link copiado!";
+      } catch (error) {
+        window.prompt("Copie o link da vaga:", url.href);
+      }
+    });
+
     card.append(
       title,
       location,
       status,
-      candidatesButton
+      candidatesButton,
+      copyButton
     );
 
     list.appendChild(card);
   });
 }
 
-form.addEventListener("submit", async (event) => {
+document.addEventListener("weasy:job-filter", event => {
+  currentJobFilter = event.detail.filter;
+  renderJobsList();
+});
+
+/* =========================================
+   SALVAR DADOS DA EMPRESA
+========================================= */
+
+form.addEventListener("submit", async event => {
   event.preventDefault();
 
   if (!currentUser) {
@@ -377,6 +490,7 @@ form.addEventListener("submit", async (event) => {
   }
 
   const submitButton = form.querySelector("button[type='submit']");
+
   submitButton.disabled = true;
   submitButton.textContent = "Salvando...";
 
@@ -400,6 +514,7 @@ form.addEventListener("submit", async (event) => {
         .eq("id", companyId)
         .select("id")
         .single();
+
     } else {
       result = await db
         .from("companies")
@@ -412,8 +527,13 @@ form.addEventListener("submit", async (event) => {
 
     companyId = result.data.id;
 
+    updateCompanyName(companyData.name);
+
     showMessage("Dados da empresa salvos com sucesso!");
+
     await loadCompanyJobs();
+    await loadCompanyEvents();
+    await loadCompanyMembers();
 
   } catch (error) {
     console.error(error);
@@ -425,6 +545,310 @@ form.addEventListener("submit", async (event) => {
   }
 });
 
+/* =========================================
+   AGENDA — CARREGAR EVENTOS
+========================================= */
+
+async function loadCompanyEvents() {
+  const list = document.querySelector("#companyEventsList");
+
+  if (!list) return;
+
+  if (!companyId) {
+    list.textContent = "Salve os dados da empresa antes de usar a agenda.";
+    return;
+  }
+
+  list.textContent = "Carregando compromissos...";
+
+  const { data: events, error } = await db
+    .from("company_events")
+    .select("*")
+    .eq("company_id", companyId)
+    .order("starts_at", { ascending: true });
+
+  if (error) {
+    console.error(error);
+    list.textContent = "Não foi possível carregar a agenda.";
+    return;
+  }
+
+  list.replaceChildren();
+
+  if (!events || !events.length) {
+    list.textContent = "Nenhum compromisso cadastrado.";
+    return;
+  }
+
+  events.forEach(event => {
+    const item = createElement(
+      "article",
+      undefined,
+      "company-event-item"
+    );
+
+    const info = createElement("div");
+
+    const date = new Date(event.starts_at);
+
+    info.append(
+      createElement("h4", event.title),
+      createElement(
+        "p",
+        date.toLocaleString("pt-BR", {
+          dateStyle: "short",
+          timeStyle: "short"
+        })
+      )
+    );
+
+    if (event.description) {
+      info.append(
+        createElement("p", event.description)
+      );
+    }
+
+    const deleteButton = createElement(
+      "button",
+      "Excluir compromisso"
+    );
+
+    deleteButton.type = "button";
+
+    deleteButton.addEventListener("click", async () => {
+      if (!confirm("Deseja excluir este compromisso?")) return;
+
+      const { error: deleteError } = await db
+        .from("company_events")
+        .delete()
+        .eq("id", event.id)
+        .eq("company_id", companyId);
+
+      if (deleteError) {
+        alert("Não foi possível excluir o compromisso.");
+        console.error(deleteError);
+        return;
+      }
+
+      await loadCompanyEvents();
+    });
+
+    item.append(info, deleteButton);
+    list.appendChild(item);
+  });
+}
+
+/* =========================================
+   AGENDA — SALVAR EVENTO
+========================================= */
+
+const eventForm = document.querySelector("#companyEventForm");
+
+if (eventForm) {
+  eventForm.addEventListener("submit", async event => {
+    event.preventDefault();
+
+    const eventMessage = document.querySelector("#eventMessage");
+    const submitButton = eventForm.querySelector("button[type='submit']");
+
+    if (!companyId) {
+      eventMessage.textContent = "Salve os dados da empresa primeiro.";
+      eventMessage.classList.add("error");
+      return;
+    }
+
+    const title = document.querySelector("#eventTitle").value.trim();
+    const startsAt = document.querySelector("#eventStart").value;
+    const endsAt = document.querySelector("#eventEnd").value;
+    const description =
+      document.querySelector("#eventDescription").value.trim();
+
+    if (endsAt && new Date(endsAt) < new Date(startsAt)) {
+      eventMessage.textContent =
+        "O horário de término não pode ser anterior ao início.";
+      eventMessage.classList.add("error");
+      return;
+    }
+
+    submitButton.disabled = true;
+    submitButton.textContent = "Salvando...";
+
+    try {
+      const { error } = await db
+        .from("company_events")
+        .insert({
+          company_id: companyId,
+          title,
+          description,
+          starts_at: new Date(startsAt).toISOString(),
+          ends_at: endsAt ? new Date(endsAt).toISOString() : null,
+          created_by: currentUser.id
+        });
+
+      if (error) throw error;
+
+      eventForm.reset();
+
+      eventMessage.classList.remove("error");
+      eventMessage.textContent = "Compromisso salvo com sucesso!";
+
+      await loadCompanyEvents();
+
+    } catch (error) {
+      console.error(error);
+      eventMessage.classList.add("error");
+      eventMessage.textContent =
+        "Não foi possível salvar o compromisso.";
+
+    } finally {
+      submitButton.disabled = false;
+      submitButton.textContent = "Salvar compromisso";
+    }
+  });
+}
+
+/* =========================================
+   EQUIPE — LISTAR USUÁRIOS
+========================================= */
+
+async function loadCompanyMembers() {
+  const list = document.querySelector("#companyMembersList");
+
+  if (!list || !companyId) return;
+
+  list.textContent = "Carregando usuários...";
+
+  const { data: members, error } = await db
+    .from("company_members")
+    .select("id, user_id, role, active, created_at")
+    .eq("company_id", companyId)
+    .order("created_at", { ascending: true });
+
+  if (error) {
+    console.error(error);
+    list.textContent = "Não foi possível carregar os usuários.";
+    return;
+  }
+
+  list.replaceChildren();
+
+  if (!members || !members.length) {
+    list.textContent = "Nenhum funcionário adicional cadastrado.";
+    return;
+  }
+
+  members.forEach(member => {
+    const item = createElement(
+      "article",
+      undefined,
+      "company-member-item"
+    );
+
+    const info = createElement("div");
+
+    const roleLabels = {
+      admin: "Administrador",
+      recruiter: "Recrutador",
+      viewer: "Somente visualização"
+    };
+
+    info.append(
+      createElement("h4", roleLabels[member.role] || member.role),
+      createElement(
+        "p",
+        member.active ? "Acesso ativo" : "Acesso desativado"
+      )
+    );
+
+    const status = createElement(
+      "span",
+      member.active ? "Ativo" : "Inativo"
+    );
+
+    item.append(info, status);
+    list.appendChild(item);
+  });
+}
+
+/* =========================================
+   EQUIPE — CONVIDAR USUÁRIO
+========================================= */
+
+const memberForm = document.querySelector("#companyMemberForm");
+
+if (memberForm) {
+  memberForm.addEventListener("submit", async event => {
+    event.preventDefault();
+
+    const memberMessage = document.querySelector("#memberMessage");
+    const submitButton = memberForm.querySelector("button[type='submit']");
+
+    if (!companyId) {
+      memberMessage.textContent = "Salve os dados da empresa primeiro.";
+      memberMessage.classList.add("error");
+      return;
+    }
+
+    const email = document.querySelector("#memberEmail").value.trim();
+    const role = document.querySelector("#memberRole").value;
+
+    submitButton.disabled = true;
+    submitButton.textContent = "Enviando convite...";
+
+    try {
+      const { data: sessionData } = await db.auth.getSession();
+      const accessToken = sessionData.session?.access_token;
+
+      if (!accessToken) {
+        throw new Error("Sua sessão expirou. Entre novamente.");
+      }
+
+      const response = await fetch(
+        "/.netlify/functions/company-invite",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${accessToken}`
+          },
+          body: JSON.stringify({
+            email,
+            role,
+            companyId
+          })
+        }
+      );
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.error || "Não foi possível enviar o convite.");
+      }
+
+      memberForm.reset();
+
+      memberMessage.classList.remove("error");
+      memberMessage.textContent =
+        "Convite enviado com sucesso!";
+
+      await loadCompanyMembers();
+
+    } catch (error) {
+      console.error(error);
+      memberMessage.classList.add("error");
+      memberMessage.textContent = error.message;
+
+    } finally {
+      submitButton.disabled = false;
+      submitButton.textContent = "+ Adicionar usuário";
+    }
+  });
+}
+
+/* =========================================
+   SAIR DA CONTA
+========================================= */
+
 logoutButton.addEventListener("click", async () => {
   const { error } = await db.auth.signOut();
 
@@ -435,5 +859,9 @@ logoutButton.addEventListener("click", async () => {
 
   window.location.href = "entrar.html";
 });
+
+/* =========================================
+   INICIAR PAINEL
+========================================= */
 
 initializeCompanyPage();

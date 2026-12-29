@@ -613,3 +613,197 @@
     height: 260px;
   }
 }
+/* =========================================
+   WEASY — NOVAS ÁREAS DO PAINEL EMPRESARIAL
+   ========================================= */
+
+/* AÇÕES DO DASHBOARD */
+
+.company-action-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: -10px 0 25px;
+}
+
+/* NOME DA EMPRESA */
+
+#sidebarCompanyName {
+  overflow-wrap: anywhere;
+}
+
+/* CONTROLES DE VAGAS */
+
+.company-jobs-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-bottom: 20px;
+}
+
+.company-jobs-filter {
+  padding: 10px 17px;
+  border: 1px solid #dfe7f3;
+  border-radius: 8px;
+  background: #f5f8ff;
+  color: #64738d;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: .2s;
+}
+
+.company-jobs-filter:hover,
+.company-jobs-filter.active {
+  border-color: #2875ed;
+  background: #eaf2ff;
+  color: #2875ed;
+}
+
+#jobsLimitDisplay {
+  padding: 9px 13px;
+  border-radius: 8px;
+  background: #eaf2ff;
+  color: #2875ed;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+/* CAMPOS DE FORMULÁRIO */
+
+.company-panel-card .company-field select {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 13px 14px;
+  border: 1px solid #dfe4ed;
+  border-radius: 8px;
+  outline: none;
+  background: #fff;
+  color: #26334d;
+  font: inherit;
+  font-size: 13px;
+}
+
+.company-panel-card .company-field select:focus {
+  border-color: #2875ed;
+  box-shadow: 0 0 0 3px rgba(40,117,237,.1);
+}
+
+.company-panel-card form button[type="submit"] {
+  margin-top: 5px;
+}
+
+/* AGENDA */
+
+#companyEventsList,
+#companyMembersList {
+  color: #778399;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.company-event-item,
+.company-member-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 17px 0;
+  border-bottom: 1px solid #edf0f5;
+}
+
+.company-event-item:last-child,
+.company-member-item:last-child {
+  border-bottom: 0;
+}
+
+.company-event-item h4,
+.company-member-item h4 {
+  margin: 0 0 6px;
+  color: #222f50;
+  font-size: 14px;
+}
+
+.company-event-item p,
+.company-member-item p {
+  margin: 0;
+  color: #778399;
+  font-size: 12px;
+}
+
+.company-event-item button,
+.company-member-item button {
+  padding: 9px 13px;
+  border: 1px solid #dfe7f3;
+  border-radius: 7px;
+  background: #f5f8ff;
+  color: #2875ed;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* PRIVACIDADE */
+
+.company-privacy-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin-top: 18px;
+}
+
+.company-privacy-links a {
+  color: #2875ed;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.company-privacy-links a:hover {
+  text-decoration: underline;
+}
+
+/* MENSAGENS */
+
+#eventMessage,
+#memberMessage {
+  margin-top: 12px;
+  color: #2875ed;
+  font-size: 13px;
+}
+
+#eventMessage.error,
+#memberMessage.error {
+  color: #dc3545;
+}
+
+/* RESPONSIVIDADE */
+
+@media (max-width: 700px) {
+  .company-action-links {
+    flex-direction: column;
+  }
+
+  .company-action-links a {
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .company-jobs-tabs {
+    gap: 6px;
+  }
+
+  .company-jobs-filter {
+    flex: 1;
+    padding: 10px 8px;
+  }
+
+  .company-event-item,
+  .company-member-item {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
