@@ -35,10 +35,10 @@ function updateCompanyName(name) {
   const companyName = name || "Área empresarial";
 
   const sidebarName = document.querySelector("#sidebarCompanyName");
-  const eyebrow = document.querySelector(".topbar-eyebrow");
+  const eyebrow = document.querySelector("#companyTopbarEyebrow");
 
   if (sidebarName) sidebarName.textContent = companyName;
-  if (eyebrow) eyebrow.textContent = `WEASY • ${companyName}`;
+  if (eyebrow) eyebrow.textContent = companyName;
 }
 
 /* =========================================
@@ -429,7 +429,7 @@ function renderJobsList() {
 
     const candidatesButton = createElement(
       "button",
-      "Ver candidatos",
+      "Gerenciar processo",
       "company-candidates-button"
     );
 
@@ -460,12 +460,45 @@ function renderJobsList() {
       }
     });
 
+    const toggleJobButton = createElement(
+      "button",
+      job.status === "published" ? "Congelar vaga" : "Reativar vaga",
+      "company-pdf-button"
+    );
+    toggleJobButton.type = "button";
+    toggleJobButton.addEventListener("click", async () => {
+      const nextStatus = job.status === "published" ? "closed" : "published";
+      if (nextStatus === "published") {
+        const activeCount = companyJobs.filter(item => item.status === "published").length;
+        if (activeCount >= 50) {
+          alert("Sua empresa já atingiu o limite de 50 vagas ativas.");
+          return;
+        }
+      }
+      toggleJobButton.disabled = true;
+      try {
+        const { error: updateError } = await db
+          .from("jobs")
+          .update({ status: nextStatus })
+          .eq("id", job.id)
+          .eq("company_id", companyId);
+        if (updateError) throw updateError;
+        await loadCompanyJobs();
+      } catch (updateError) {
+        console.error(updateError);
+        alert("Não foi possível alterar o status da vaga: " + updateError.message);
+      } finally {
+        toggleJobButton.disabled = false;
+      }
+    });
+
     card.append(
       title,
       location,
       status,
       candidatesButton,
-      copyButton
+      copyButton,
+      toggleJobButton
     );
 
     list.appendChild(card);
@@ -720,7 +753,7 @@ async function loadCompanyMembers() {
 
   const { data: members, error } = await db
     .from("company_members")
-    .select("id, user_id, role, active, created_at")
+    .select("id, user_id, email, role, active, created_at")
     .eq("company_id", companyId)
     .order("created_at", { ascending: true });
 
@@ -753,19 +786,39 @@ async function loadCompanyMembers() {
     };
 
     info.append(
-      createElement("h4", roleLabels[member.role] || member.role),
-      createElement(
-        "p",
-        member.active ? "Acesso ativo" : "Acesso desativado"
-      )
+      createElement("h4", member.email || "E-mail não registrado"),
+      createElement("p", roleLabels[member.role] || member.role),
+      createElement("p", member.active ? "Acesso ativo" : "Acesso desativado")
     );
 
-    const status = createElement(
-      "span",
-      member.active ? "Ativo" : "Inativo"
-    );
+    const status = createElement("span", member.active ? "Acesso ativo" : "Acesso desativado", "company-member-status");
+    const toggleButton = createElement("button", member.active ? "Desativar acesso" : "Reativar acesso", "company-member-toggle");
+    toggleButton.type = "button";
+    toggleButton.addEventListener("click", async () => {
+      if (!member.active) {
+        const activeCount = members.filter(item => item.active).length;
+        if (activeCount >= 3) {
+          alert("O limite é de 4 usuários por empresa, incluindo o responsável.");
+          return;
+        }
+      }
+      toggleButton.disabled = true;
+      try {
+        const { error: updateError } = await db.from("company_members")
+          .update({ active: !member.active })
+          .eq("id", member.id)
+          .eq("company_id", companyId);
+        if (updateError) throw updateError;
+        await loadCompanyMembers();
+      } catch (updateError) {
+        console.error(updateError);
+        alert("Não foi possível alterar o acesso: " + updateError.message);
+      } finally {
+        toggleButton.disabled = false;
+      }
+    });
 
-    item.append(info, status);
+    item.append(info, status, toggleButton);
     list.appendChild(item);
   });
 }

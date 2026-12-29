@@ -465,3 +465,26 @@
 .candidate-extra-details strong {
   color: #222f50;
 }
+.candidate-result-job { margin: 8px 0 0; color: #2875ed; font-size: 12px; font-weight: 700; }
+
+
+.candidate-stage-control {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 5px;
+  color: #52617a;
+  font-size: 11px;
+  font-weight: 700;
+}
+.candidate-stage-control select {
+  min-height: 37px;
+  padding: 0 10px;
+  border: 1px solid #dce5f3;
+  border-radius: 7px;
+  background: #fff;
+  color: #2875ed;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+}
+.candidate-stage-control select:disabled { opacity: .6; }

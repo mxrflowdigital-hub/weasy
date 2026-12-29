@@ -75,6 +75,19 @@ exports.handler = async (event) => {
       });
     }
 
+    // O plano permite até quatro usuários ativos por empresa (incluindo o responsável).
+    const membersResponse = await fetch(
+      `${url}/rest/v1/company_members?company_id=eq.${encodeURIComponent(companyId)}&active=eq.true&select=id`,
+      { headers: { apikey: secret, Authorization: `Bearer ${secret}` } }
+    );
+    const activeMembers = await membersResponse.json();
+    if (!membersResponse.ok) {
+      return response(500, { error: "Não foi possível validar o limite de usuários." });
+    }
+    if (activeMembers.length >= 3) {
+      return response(400, { error: "O limite é de 4 usuários por empresa, contando o responsável. Desative um acesso antes de adicionar outro." });
+    }
+
     // Enviar convite
     const inviteResponse = await fetch(`${url}/auth/v1/invite`, {
       method: "POST",
@@ -111,6 +124,7 @@ exports.handler = async (event) => {
         body: JSON.stringify({
           company_id: companyId,
           user_id: invitation.id,
+          email: email.toLowerCase(),
           role,
           active: true,
           created_by: authUser.id

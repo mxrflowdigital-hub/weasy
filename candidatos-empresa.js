@@ -21,6 +21,7 @@ const clearFiltersButton = document.querySelector("#clearFilters");
 
 let allCandidates = [];
 let currentJob = null;
+let companyJobsById = new Map();
 
 const statusLabels = {
   pending: "Nova",
@@ -109,44 +110,58 @@ async function initializeCandidatesPage() {
     const params = new URLSearchParams(window.location.search);
     const jobId = params.get("job");
 
-    if (!jobId) {
-      showError("Não foi possível identificar a vaga selecionada.");
-      return;
+    if (jobId) {
+      const { data: job, error: jobError } = await db
+        .from("jobs")
+        .select("id, title, city, state")
+        .eq("id", jobId)
+        .eq("company_id", company.id)
+        .single();
+
+      if (jobError) throw jobError;
+      currentJob = job;
+      jobTitle.textContent = job.title || "Candidatos da vaga";
+      jobLocation.textContent = `${job.city || ""}${job.state ? " - " + job.state : ""}`;
+      await loadCandidates([job.id]);
+    } else {
+      const { data: jobs, error: jobsError } = await db
+        .from("jobs")
+        .select("id, title, city, state")
+        .eq("company_id", company.id);
+      if (jobsError) throw jobsError;
+      const companyJobs = jobs || [];
+      companyJobsById = new Map(companyJobs.map(job => [job.id, job]));
+      jobTitle.textContent = params.get("view") === "resumes" ? "Banco de currículos" : "Buscar candidatos";
+      jobLocation.textContent = `${companyJobs.length} vaga(s) vinculada(s) à sua empresa`;
+      const isResumeBank = params.get("view") === "resumes";
+      document.querySelector("#candidateResultsTitle").textContent = isResumeBank ? "Banco de currículos" : "Candidatos das suas vagas";
+      document.querySelector(".candidates-total span").textContent = isResumeBank ? "currículos disponíveis" : "candidaturas recebidas";
+      // Currículos exibidos aqui são de candidatos que se inscreveram
+      // em vagas desta empresa; não expomos perfis de terceiros sem vínculo.
+      await loadCandidates(companyJobs.map(job => job.id));
     }
-
-    // CONFERE SE A VAGA PERTENCE À EMPRESA LOGADA
-    const { data: job, error: jobError } = await db
-      .from("jobs")
-      .select("id, title, city, state")
-      .eq("id", jobId)
-      .eq("company_id", company.id)
-      .single();
-
-    if (jobError) throw jobError;
-
-    currentJob = job;
-
-    jobTitle.textContent = job.title || "Candidatos da vaga";
-    jobLocation.textContent =
-      `${job.city || ""}${job.state ? " - " + job.state : ""}`;
-
-    await loadCandidates(job.id);
-
   } catch (error) {
     console.error(error);
     showError("Erro ao carregar a página: " + error.message);
   }
 }
 
-async function loadCandidates(jobId) {
+async function loadCandidates(jobIds) {
   candidatesList.replaceChildren(
     createElement("p", "Carregando candidatos...", "candidates-loading")
   );
 
+  if (!jobIds.length) {
+    allCandidates = [];
+    updateCounters();
+    showError("Sua empresa ainda não possui vagas cadastradas.");
+    return;
+  }
+
   const { data: applications, error: applicationsError } = await db
     .from("applications")
-    .select("id, candidate_id, status, created_at")
-    .eq("job_id", jobId)
+    .select("id, job_id, candidate_id, status, created_at")
+    .in("job_id", jobIds)
     .order("created_at", { ascending: false });
 
   if (applicationsError) throw applicationsError;
@@ -247,7 +262,7 @@ function renderCandidates() {
       !education || candidateEducation.includes(education);
 
     const matchesStatus =
-      !status || application.status === status;
+      !status || application?.status === status;
 
     return (
       matchesKeyword &&
@@ -312,8 +327,8 @@ function renderCandidates() {
 
     const status = createElement(
       "span",
-      getApplicationStatus(application.status),
-      `candidate-result-status ${statusClass[application.status] || ""}`
+      application ? getApplicationStatus(application.status) : "Currículo disponível",
+      `candidate-result-status ${statusClass[application?.status] || ""}`
     );
 
     top.append(information, status);
@@ -332,6 +347,8 @@ function renderCandidates() {
       resume.summary || "Resumo profissional não informado.",
       "candidate-result-summary"
     );
+    const relatedJob = application ? companyJobsById.get(application.job_id) : null;
+    const jobInfo = relatedJob ? createElement("p", `Vaga: ${relatedJob.title}`, "candidate-result-job") : null;
 
     const actions = createElement(
       "div",
@@ -422,9 +439,50 @@ function renderCandidates() {
 
     actions.appendChild(detailsButton);
 
+    if (application) {
+    const stageControl = createElement("label", undefined, "candidate-stage-control");
+    const stageLabel = createElement("span", "Etapa do processo");
+    const stageSelect = createElement("select");
+    stageSelect.setAttribute("aria-label", "Etapa do processo seletivo");
+    [
+      ["pending", "Nova"],
+      ["viewed", "Em análise"],
+      ["approved", "Aprovada"],
+      ["rejected", "Reprovada"]
+    ].forEach(([value, label]) => {
+      const option = createElement("option", label);
+      option.value = value;
+      stageSelect.appendChild(option);
+    });
+    stageSelect.value = application.status || "pending";
+    stageSelect.addEventListener("change", async () => {
+      const previousStatus = application.status;
+      stageSelect.disabled = true;
+      try {
+        const { error: updateError } = await db
+          .from("applications")
+          .update({ status: stageSelect.value })
+          .eq("id", application.id);
+        if (updateError) throw updateError;
+        application.status = stageSelect.value;
+        status.textContent = getApplicationStatus(application.status);
+        status.className = `candidate-result-status ${statusClass[application.status] || ""}`;
+      } catch (updateError) {
+        console.error(updateError);
+        stageSelect.value = previousStatus || "pending";
+        alert("Não foi possível atualizar a etapa. Verifique as permissões da tabela de candidaturas.");
+      } finally {
+        stageSelect.disabled = false;
+      }
+    });
+    stageControl.append(stageLabel, stageSelect);
+    actions.appendChild(stageControl);
+    }
+
     card.append(
       top,
       location,
+      ...(jobInfo ? [jobInfo] : []),
       summary,
       actions,
       details

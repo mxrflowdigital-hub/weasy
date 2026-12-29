@@ -58,7 +58,7 @@
 
     <header class="company-topbar">
       <div>
-        <span class="topbar-eyebrow">WEASY • EMPRESAS</span>
+        <span class="topbar-eyebrow" id="companyTopbarEyebrow">WEASY</span>
         <h1 id="companyPageTitle">Dashboard</h1>
       </div>
 
@@ -84,13 +84,9 @@
       </div>
 
       <div class="company-action-links">
-        <a href="candidatos-empresa.html" class="company-primary-button">
-          Buscar candidatos
-        </a>
-
-        <a href="candidatos-empresa.html" class="company-primary-button">
-          Ver currículos
-        </a>
+        <a href="candidatos-empresa.html" class="company-primary-button">Buscar candidatos</a>
+        <a href="candidatos-empresa.html?view=resumes" class="company-primary-button">Ver currículos</a>
+        <button type="button" class="company-secondary-button" data-company-tab="settings">+ Adicionar usuário</button>
       </div>
 
       <div class="company-metrics">
@@ -166,6 +162,12 @@
         <a href="publicar-vaga.html" class="company-primary-button">
           + Publicar nova vaga
         </a>
+      </div>
+
+      <div class="company-action-links company-action-links--jobs">
+        <a href="publicar-vaga.html" class="company-primary-button">+ Publicar vaga</a>
+        <a href="candidatos-empresa.html" class="company-primary-button">Buscar candidatos</a>
+        <a href="candidatos-empresa.html?view=resumes" class="company-primary-button">Ver currículos</a>
       </div>
 
       <section class="company-panel-card">
@@ -345,7 +347,7 @@
         <div class="panel-card-heading">
           <div>
             <h3>Usuários da empresa</h3>
-            <p>Gerencie os acessos dos funcionários à plataforma.</p>
+            <p>Gerencie os acessos dos funcionários à plataforma. O limite do plano é de até 4 usuários.</p>
           </div>
         </div>
 

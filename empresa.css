@@ -807,3 +807,33 @@
     flex-direction: column;
   }
 }
+.company-action-links--jobs { margin: 0 0 20px; }
+.company-member-item > div { min-width: 220px; }
+.company-member-item > span { font-weight: 700; color: #2875ed; }
+
+
+/* AÇÕES E GESTÃO COMPLETA DO PAINEL */
+.company-secondary-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 13px 19px;
+  border: 1px solid #cbdaf3;
+  border-radius: 8px;
+  background: #eef4ff;
+  color: #2468cf;
+  text-decoration: none;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.company-secondary-button:hover { background: #e1ecff; }
+.company-member-status { color: #2875ed; font-size: 12px; font-weight: 700; }
+.company-member-toggle { margin-left: auto; }
+.company-job-item .company-pdf-button { margin-right: 8px; }
+@media (max-width: 700px) {
+  .company-action-links .company-primary-button,
+  .company-action-links .company-secondary-button { width: 100%; box-sizing: border-box; }
+  .company-member-toggle { margin-left: 0; }
+}
