@@ -1,65 +1,77 @@
 /* Weasy — AUTENTICAÇÃO */
 
-.auth-page {
-  min-height: 100vh;
-  background: #080d18;
-  color: #f5f7fb;
+/* FUNDO DE TODA A PÁGINA */
+html,
+body.auth-page {
+  min-height: 100% !important;
+  margin: 0;
+  background: #dceaff !important;
+  background-color: #dceaff !important;
+}
+
+body.auth-page {
+  min-height: 100vh !important;
+  color: #26334d;
   font-family: "DM Sans", sans-serif;
 }
 
+/* CABEÇALHO */
 .auth-header {
-  min-height: 82px;
-  padding: 20px 7%;
+  min-height: 76px;
+  padding: 18px 7%;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  border-bottom: 1px solid rgba(255,255,255,.08);
+  background: #dceaff !important;
+  border-bottom: 1px solid #c5d9f5;
+  box-sizing: border-box;
 }
 
 .auth-brand {
-  color: #fff;
+  color: #172b4d;
   font-family: "Manrope", sans-serif;
   font-size: 24px;
   font-weight: 800;
   text-decoration: none;
 }
 
-.auth-brand span {
-  color: #3985ff;
-}
-
 .auth-back {
-  color: #aab6ca;
+  color: #49658e;
   text-decoration: none;
   font-size: 14px;
+  font-weight: 600;
 }
 
 .auth-back:hover {
-  color: #fff;
+  color: #2875ed;
 }
 
+/* CONTEÚDO */
 .auth-main {
   width: min(1120px, 90%);
-  min-height: calc(100vh - 83px);
+  min-height: calc(100vh - 77px);
   margin: auto;
   padding: 65px 0;
   display: grid;
   grid-template-columns: 1fr 1fr;
   align-items: center;
   gap: 75px;
+  background: transparent !important;
+  box-sizing: border-box;
 }
 
+/* CARTÃO */
 .auth-card {
   padding: 38px;
-  background: #101a2b;
-  border: 1px solid rgba(255,255,255,.09);
+  background: #fff !important;
+  border: 1px solid #dce7f6;
   border-radius: 18px;
-  box-shadow: 0 25px 80px rgba(0,0,0,.25);
+  box-shadow: 0 20px 55px rgba(40,75,130,.12);
 }
 
 .auth-kicker,
 .auth-aside > span {
-  color: #5595ff;
+  color: #2875ed;
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 2px;
@@ -67,6 +79,7 @@
 
 .auth-heading h1 {
   margin: 13px 0 10px;
+  color: #172b4d;
   font-family: "Manrope", sans-serif;
   font-size: 32px;
   line-height: 1.2;
@@ -74,18 +87,19 @@
 
 .auth-heading p,
 .auth-aside p {
-  color: #9ba9bf;
+  color: #687994;
   font-size: 14px;
   line-height: 1.7;
 }
 
+/* ABAS */
 .auth-tabs {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 8px;
   margin: 28px 0;
   padding: 5px;
-  background: #091221;
+  background: #eaf3ff;
   border-radius: 10px;
 }
 
@@ -94,17 +108,18 @@
   border: 0;
   border-radius: 7px;
   background: transparent;
-  color: #9ba9bf;
+  color: #64748b;
   font: inherit;
   font-weight: 700;
   cursor: pointer;
 }
 
 .auth-tab.active {
-  background: #1d65d8;
+  background: #2875ed;
   color: #fff;
 }
 
+/* FORMULÁRIOS */
 .auth-form {
   display: flex;
   flex-direction: column;
@@ -113,9 +128,9 @@
 
 .auth-form label {
   margin-top: 8px;
-  color: #dce5f3;
+  color: #465671;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .auth-form input,
@@ -123,24 +138,84 @@
   width: 100%;
   min-height: 48px;
   padding: 0 14px;
-  border: 1px solid #293951;
+  border: 1px solid #dce4f0;
   border-radius: 8px;
   outline: none;
-  background: #0a1423;
-  color: #fff;
+  background: #fff;
+  color: #26334d;
   font: inherit;
+  box-sizing: border-box;
 }
 
 .auth-form input:focus,
 .auth-form select:focus {
-  border-color: #3985ff;
-  box-shadow: 0 0 0 3px rgba(57,133,255,.12);
+  border-color: #2875ed;
+  box-shadow: 0 0 0 3px rgba(40,117,237,.12);
+  background: #fff;
 }
 
 .auth-form input::placeholder {
-  color: #718099;
+  color: #98a6ba;
 }
 
+/* SENHA */
+.auth-password-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.auth-password-wrap input {
+  width: 100%;
+  padding-right: 82px;
+}
+
+.auth-password-toggle {
+  position: absolute;
+  right: 10px;
+  border: 0;
+  background: transparent;
+  color: #2875ed;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* POLÍTICA DE PRIVACIDADE */
+.auth-privacy-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 16px 0;
+  color: #64748b;
+  font-size: 12px;
+  line-height: 1.7;
+  cursor: pointer;
+}
+
+.auth-privacy-check input {
+  flex: 0 0 17px;
+  width: 17px;
+  min-height: 17px;
+  height: 17px;
+  margin: 3px 0 0;
+  padding: 0;
+  accent-color: #2875ed;
+  cursor: pointer;
+}
+
+.auth-privacy-check span {
+  flex: 1;
+}
+
+.auth-privacy-check a {
+  color: #2875ed;
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+/* BOTÃO */
 .auth-submit {
   min-height: 50px;
   margin-top: 17px;
@@ -155,28 +230,30 @@
 }
 
 .auth-submit:hover {
-  background: #3985ff;
+  background: #1763d7;
   transform: translateY(-1px);
 }
 
 .auth-message {
   min-height: 20px;
-  color: #9dbfff;
+  color: #2875ed;
   font-size: 13px;
   line-height: 1.5;
 }
 
 .auth-terms {
   margin-top: 24px;
-  color: #718099;
+  color: #8996aa;
   font-size: 11px;
   line-height: 1.6;
   text-align: center;
 }
 
+/* TEXTO LATERAL */
 .auth-aside h2 {
   max-width: 460px;
   margin: 20px 0;
+  color: #172b4d;
   font-family: "Manrope", sans-serif;
   font-size: clamp(32px, 4vw, 49px);
   line-height: 1.15;
@@ -191,6 +268,7 @@
   display: none !important;
 }
 
+/* RESPONSIVO */
 @media (max-width: 800px) {
   .auth-main {
     grid-template-columns: 1fr;
@@ -223,18 +301,3 @@
     padding: 18px 5%;
   }
 }
-
-/* O style.css pinta todo h1/h2/h3 com a cor escura do site claro; nesta área o fundo é escuro. */
-.auth-page h1,
-.auth-page h2,
-.auth-page h3 {
-  color: #f5f7fb;
-}
-
-
-.auth-password-wrap { position: relative; display: flex; align-items: center; }
-.auth-password-wrap input { width: 100%; padding-right: 82px; }
-.auth-password-toggle { position: absolute; right: 10px; border: 0; background: transparent; color: #2875ed; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
-.auth-privacy-check { display: flex; align-items: flex-start; gap: 10px; margin: 16px 0; color: #65718a; font-size: 12px; line-height: 1.6; }
-.auth-privacy-check input { margin-top: 3px; accent-color: #2875ed; }
-.auth-privacy-check a { color: #2875ed; font-weight: 700; }

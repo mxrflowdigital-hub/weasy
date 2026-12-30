@@ -145,8 +145,8 @@
   }
 
   function lockupHtml() {
-    return `<span class="site-brand__mark" aria-hidden="true">${icon("briefcase")}</span><span class="site-brand__name">WEASY</span>`;
-  }
+  return `<span class="site-brand__mark" aria-hidden="true"><img src="${LOGO_SRC}" alt="WEASY"></span>`;
+}
 
   /* Mostra símbolo + nome e só troca pela imagem quando ela realmente carregar. */
   function mountBrands() {

@@ -1174,3 +1174,15 @@
     transform: none;
   }
 }
+/* Logo Weasy no lugar do ícone de maleta */
+.step-icon--logo {
+  overflow: hidden;
+  background: transparent;
+}
+
+.step-icon--logo img {
+  display: block;
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+}
