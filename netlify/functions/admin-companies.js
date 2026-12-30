@@ -41,7 +41,6 @@ exports.handler = async (event) => {
       return response(401, { error: "Sessão inválida." });
     }
 
-    // Verifica a permissão usando a mesma sessão do painel administrativo.
     const adminResponse = await fetch(
       `${url}/rest/v1/admins?user_id=eq.${encodeURIComponent(authUser.id)}&select=user_id`,
       {
@@ -54,29 +53,17 @@ exports.handler = async (event) => {
 
     const admins = await adminResponse.json();
 
-    if (!adminResponse.ok) {
-      console.error("[Weasy/Admin] Erro na validação:", admins);
-      return response(500, {
-        error: "Falha ao verificar a permissão administrativa.",
-      });
-    }
-
-    if (!Array.isArray(admins) || admins.length === 0) {
-      return response(403, {
-        error: "Acesso restrito à administração.",
-      });
+    if (!adminResponse.ok || !Array.isArray(admins) || admins.length === 0) {
+      return response(403, { error: "Acesso restrito à administração." });
     }
 
     const [companiesResponse, usersResponse] = await Promise.all([
-      fetch(
-        `${url}/rest/v1/companies?select=id,name,owner_id,created_at&order=created_at.desc`,
-        {
-          headers: {
-            apikey: secret,
-            Authorization: `Bearer ${secret}`,
-          },
-        }
-      ),
+      fetch(`${url}/rest/v1/companies?select=*&order=created_at.desc`, {
+        headers: {
+          apikey: secret,
+          Authorization: `Bearer ${secret}`,
+        },
+      }),
       fetch(`${url}/auth/v1/admin/users?page=1&per_page=1000`, {
         headers: {
           apikey: secret,
@@ -92,6 +79,7 @@ exports.handler = async (event) => {
       console.error("[Weasy/Admin] Erro nas empresas:", companies);
       return response(500, {
         error: "Não foi possível consultar as empresas.",
+        details: companies.message || companies.details || companies.hint || companies.code || "",
       });
     }
 
@@ -110,11 +98,25 @@ exports.handler = async (event) => {
     );
 
     return response(200, {
-      companies: (companies || []).map((company) => ({
-        name: company.name,
-        email: emails.get(company.owner_id) || "",
-        created_at: company.created_at,
-      })),
+      companies: (companies || []).map((company) => {
+        const ownerId =
+          company.owner_id ||
+          company.user_id ||
+          company.created_by ||
+          company.profile_id ||
+          "";
+
+        return {
+          name:
+            company.name ||
+            company.company_name ||
+            company.nome ||
+            company.razao_social ||
+            "Empresa sem nome",
+          email: emails.get(ownerId) || "",
+          created_at: company.created_at || null,
+        };
+      }),
     });
   } catch (error) {
     console.error("[Weasy/Admin] Erro:", error);
