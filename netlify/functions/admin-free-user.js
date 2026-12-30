@@ -24,18 +24,15 @@ exports.handler = async (event) => {
     const url = process.env.SUPABASE_URL;
     const anon = process.env.SUPABASE_ANON_KEY;
     const secret = process.env.SUPABASE_SERVICE_ROLE_KEY;
-    const ownerEmail = String(process.env.WEASY_OWNER_EMAIL || "")
-      .trim()
-      .toLowerCase();
+
+    // Os dois e-mails autorizados como proprietários.
+    const ownerEmails = [
+      "contato@weasyvagas.com.br",
+      "miguelrosarosalino@gmail.com",
+    ];
 
     if (!token || !url || !anon || !secret) {
       return response(401, { error: "Sessão ou configuração indisponível." });
-    }
-
-    if (!ownerEmail) {
-      return response(500, {
-        error: "Configure WEASY_OWNER_EMAIL no Netlify.",
-      });
     }
 
     const authResponse = await fetch(`${url}/auth/v1/user`, {
@@ -51,7 +48,7 @@ exports.handler = async (event) => {
       return response(401, { error: "Sessão inválida." });
     }
 
-    // Valida a administração usando a sessão autenticada.
+    // Confirma que a conta também é administradora.
     const adminResponse = await fetch(
       `${url}/rest/v1/admins?user_id=eq.${encodeURIComponent(authUser.id)}&select=user_id`,
       {
@@ -64,23 +61,22 @@ exports.handler = async (event) => {
 
     const admins = await adminResponse.json();
 
-    if (
-      !adminResponse.ok ||
-      !Array.isArray(admins) ||
-      admins.length === 0
-    ) {
+    if (!adminResponse.ok || !Array.isArray(admins) || admins.length === 0) {
       return response(403, {
         error: "Acesso restrito à administração.",
       });
     }
 
-    // Somente o e-mail definido no Netlify é considerado proprietário.
-    const isOwner =
-      String(authUser.email || "").trim().toLowerCase() === ownerEmail;
+    // Aceita qualquer um dos dois e-mails autorizados.
+    const authenticatedEmail = String(authUser.email || "")
+      .trim()
+      .toLowerCase();
+
+    const isOwner = ownerEmails.includes(authenticatedEmail);
 
     if (!isOwner) {
       return response(403, {
-        error: "Somente o dono da Weasy pode liberar usuários gratuitamente.",
+        error: "Somente os proprietários da Weasy podem liberar usuários gratuitamente.",
       });
     }
 
@@ -99,16 +95,12 @@ exports.handler = async (event) => {
 
       if (!grantsResponse.ok) {
         console.error("[Weasy/Admin] Erro no histórico:", grants);
-
         return response(500, {
           error: "Não foi possível consultar o histórico de liberações.",
         });
       }
 
-      return response(200, {
-        isOwner: true,
-        grants,
-      });
+      return response(200, { isOwner: true, grants });
     }
 
     let body;
@@ -127,9 +119,7 @@ exports.handler = async (event) => {
       !cleanEmail ||
       !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)
     ) {
-      return response(400, {
-        error: "Informe nome e e-mail válidos.",
-      });
+      return response(400, { error: "Informe nome e e-mail válidos." });
     }
 
     const inviteResponse = await fetch(`${url}/auth/v1/invite`, {
@@ -185,15 +175,10 @@ exports.handler = async (event) => {
 
     if (!grantResponse.ok) {
       const detail = await grantResponse.text();
-
-      console.error(
-        "[Weasy/Admin] Falha ao registrar liberação:",
-        detail
-      );
+      console.error("[Weasy/Admin] Falha ao registrar liberação:", detail);
 
       return response(500, {
-        error:
-          "O convite foi criado, mas não foi possível registrar a liberação. Verifique as permissões da tabela admin_free_access_grants.",
+        error: "O convite foi criado, mas não foi possível registrar a liberação. Verifique as permissões da tabela admin_free_access_grants.",
       });
     }
 
