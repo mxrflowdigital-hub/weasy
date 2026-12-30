@@ -295,6 +295,12 @@ registerForm.addEventListener("submit", async (event) => {
   const email = document.querySelector("#registerEmail").value.trim();
   const password = document.querySelector("#registerPassword").value;
   const role = document.querySelector("#registerRole").value;
+  const privacyAccepted = document.querySelector("#acceptPrivacy")?.checked;
+
+  if (!privacyAccepted) {
+    showMessage("registerMessage", "Você precisa aceitar a Política de Privacidade e os Termos de Uso.", true);
+    return;
+  }
 
   setBusy(registerForm, true, "Criando conta...", REGISTER_LABEL);
 
@@ -360,3 +366,16 @@ registerForm.addEventListener("submit", async (event) => {
 });
 
 diagnoseAuthConfig();
+
+
+// Mostrar/ocultar senha no cadastro.
+document.querySelectorAll("[data-toggle-password]").forEach((button) => {
+  button.addEventListener("click", () => {
+    const input = document.getElementById(button.dataset.togglePassword);
+    if (!input) return;
+    const show = input.type === "password";
+    input.type = show ? "text" : "password";
+    button.textContent = show ? "Ocultar" : "Mostrar";
+    button.setAttribute("aria-label", show ? "Ocultar senha" : "Mostrar senha");
+  });
+});

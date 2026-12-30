@@ -60,13 +60,21 @@
         <input id="registerEmail" type="email" placeholder="seu@email.com" required>
 
         <label for="registerPassword">Senha</label>
-        <input id="registerPassword" type="password" placeholder="Mínimo de 8 caracteres" minlength="8" required>
+        <div class="auth-password-wrap">
+          <input id="registerPassword" type="password" placeholder="Mínimo de 8 caracteres" minlength="8" required>
+          <button type="button" class="auth-password-toggle" data-toggle-password="registerPassword" aria-label="Mostrar senha">Mostrar</button>
+        </div>
 
         <label for="registerRole">Quero me cadastrar como</label>
         <select id="registerRole" required>
           <option value="candidate">Candidato</option>
           <option value="company">Empresa</option>
         </select>
+
+        <label class="auth-privacy-check">
+          <input id="acceptPrivacy" type="checkbox" required>
+          <span>Li e aceito a <a href="privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a> e os <a href="termos.html" target="_blank" rel="noopener">Termos de Uso</a>.</span>
+        </label>
 
         <button class="auth-submit" type="submit">Criar minha conta</button>
         <p class="auth-message" id="registerMessage" role="status"></p>

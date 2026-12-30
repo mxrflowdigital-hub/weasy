@@ -230,3 +230,11 @@
 .auth-page h3 {
   color: #f5f7fb;
 }
+
+
+.auth-password-wrap { position: relative; display: flex; align-items: center; }
+.auth-password-wrap input { width: 100%; padding-right: 82px; }
+.auth-password-toggle { position: absolute; right: 10px; border: 0; background: transparent; color: #2875ed; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+.auth-privacy-check { display: flex; align-items: flex-start; gap: 10px; margin: 16px 0; color: #65718a; font-size: 12px; line-height: 1.6; }
+.auth-privacy-check input { margin-top: 3px; accent-color: #2875ed; }
+.auth-privacy-check a { color: #2875ed; font-weight: 700; }

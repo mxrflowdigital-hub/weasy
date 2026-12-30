@@ -125,6 +125,21 @@ async function loadJob() {
         return;
       }
 
+      const { data: resume, error: resumeError } = await db
+        .from("resumes")
+        .select("id, resume_file_path")
+        .eq("candidate_id", user.id)
+        .maybeSingle();
+
+      if (resumeError) throw resumeError;
+
+      if (!resume || !resume.resume_file_path) {
+        const returnTo = encodeURIComponent(`vaga.html?id=${job.job_id}`);
+        alert("Antes de se candidatar, complete seu currículo e envie o arquivo PDF.");
+        window.location.href = `candidato.html?return=${returnTo}`;
+        return;
+      }
+
       const { data: existing, error: checkError } = await db
         .from("applications")
         .select("id")

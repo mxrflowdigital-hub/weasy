@@ -1,0 +1,42 @@
+WEASY — ATUALIZAÇÃO DO PAINEL EMPRESARIAL
+
+Arquivos atualizados:
+- painel-empresa.html
+- empresa.js
+- empresa.css
+- candidatos-empresa.js
+- candidatos-empresa.css
+
+O que foi concluído:
+- Botões Buscar candidatos, Ver currículos e Adicionar usuário no painel.
+- Busca global dos candidatos inscritos nas vagas da empresa e acesso aos currículos.
+- Nome da empresa no cabeçalho.
+- Agenda empresarial com criação e exclusão de compromissos.
+- Configurações com dados da empresa, equipe e links de privacidade.
+- Exibição dos e-mails e ativação/desativação de usuários.
+- Limite de até 4 usuários contando o responsável.
+- Indicador de vagas ativas / 50 e filtros Ativas, Congeladas e Todas.
+- Ações para congelar e reativar vagas.
+- Link copiável em cada vaga.
+- Gerenciamento das etapas das candidaturas: Nova, Em análise, Aprovada e Reprovada.
+
+IMPORTANTE — SUPABASE
+Antes de publicar, abra o SQL Editor do Supabase e execute o arquivo:
+weasy-company-panel-permissions.sql
+
+O arquivo adiciona permissões limitadas para que o responsável da empresa:
+- congele/reative apenas vagas da própria empresa;
+- atualize apenas candidaturas vinculadas às próprias vagas.
+
+A gestão de usuários também depende da migração anterior:
+weasy-company-admin-migration.sql
+
+A tela Banco de currículos lista currículos de pessoas que se candidataram a vagas da empresa. Não libera acesso geral a currículos de candidatos sem vínculo com a empresa.
+
+Depois:
+1. Substitua os arquivos pelos destaques acima (ou use o projeto completo deste ZIP).
+2. Execute os SQLs necessários no Supabase.
+3. Publique pelo GitHub/Netlify.
+4. Teste com uma conta empresarial: agenda, convite, congelar/reativar vaga e alterar etapa de candidatura.
+
+Não foram alterados o painel administrativo, planos ou cadastro nesta entrega.
