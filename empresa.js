@@ -1,3 +1,4 @@
+
 "use strict";
 
 const db = window.EMPREGOS_DB;
@@ -566,11 +567,6 @@ function renderJobsList() {
     finishButton.disabled = ["finished", "cancelled"].includes(job.status);
     finishButton.addEventListener("click", () => finalizeCompanyJob(job, "finished"));
 
-    const cancelButton = createElement("button", "Cancelar vaga", "company-pdf-button");
-    cancelButton.type = "button";
-    cancelButton.disabled = ["finished", "cancelled"].includes(job.status);
-    cancelButton.addEventListener("click", () => finalizeCompanyJob(job, "cancelled"));
-
     card.append(
       title,
       location,
@@ -579,8 +575,7 @@ function renderJobsList() {
       candidatesButton,
       copyButton,
       toggleJobButton,
-      finishButton,
-      cancelButton
+      finishButton
     );
 
     list.appendChild(card);

@@ -79,10 +79,7 @@ function friendlyAuthError(error) {
   return error?.message || "Ocorreu um erro inesperado. Tente novamente.";
 }
 
-/* ---------- Diagnóstico da configuração (apenas no console) ----------
-   Consulta o endpoint público de configurações do Auth para mostrar,
-   no console do navegador, a qual projeto a página está conectada e
-   se o Supabase exige confirmação de e-mail. Não altera nada. */
+/* ---------- Diagnóstico da configuração (apenas no console) ---------- */
 
 async function diagnoseAuthConfig() {
   const config = window.EMPREGOS_CONFIG;
@@ -128,10 +125,7 @@ async function diagnoseAuthConfig() {
   }
 }
 
-/* ---------- Administrador ----------
-   Administradores são contas comuns que também constam na tabela "admins".
-   Se a consulta falhar (ex.: tabela ainda não criada), a conta é tratada
-   como usuário comum, para nunca quebrar o login normal. */
+/* ---------- Administrador ---------- */
 
 async function isAdmin(userId) {
   try {
@@ -167,7 +161,6 @@ async function getProfileRole(userId) {
   return data?.role ?? null;
 }
 
-
 async function routeByRole(messageId, user, successText) {
   if (await isAdmin(user.id)) {
     showMessage(messageId, "Acesso de administrador confirmado. Redirecionando...");
@@ -182,14 +175,14 @@ async function routeByRole(messageId, user, successText) {
   const role = await getProfileRole(user.id);
 
   if (role === "candidate") {
-  showMessage(messageId, successText);
+    showMessage(messageId, successText);
 
-  setTimeout(() => {
-    window.location.href = "index.html";
-  }, 800);
+    setTimeout(() => {
+      window.location.href = "index.html";
+    }, 800);
 
-  return;
-}
+    return;
+  }
 
   if (role === "company") {
     showMessage(messageId, "Login empresarial realizado! Redirecionando...");
@@ -222,7 +215,9 @@ loginForm.addEventListener("submit", async (event) => {
   }
 
   const email = document.querySelector("#loginEmail").value.trim();
-  const password = document.querySelector("#loginPassword").value;
+
+  // Remove espaços acidentais antes e depois da senha.
+  const password = document.querySelector("#loginPassword").value.trim();
 
   setBusy(loginForm, true, "Entrando...", LOGIN_LABEL);
 
@@ -280,7 +275,6 @@ forgotPasswordButton?.addEventListener("click", async () => {
   }
 });
 
-
 /* ---------- CADASTRO ---------- */
 
 registerForm.addEventListener("submit", async (event) => {
@@ -318,8 +312,6 @@ registerForm.addEventListener("submit", async (event) => {
 
     if (error) throw error;
 
-    // E-mail já existente: o Supabase pode devolver um usuário "vazio"
-    // (sem identidades) em vez de um erro, para não revelar quem tem conta.
     if (Array.isArray(data.user?.identities) && data.user.identities.length === 0) {
       switchTab("login");
       document.querySelector("#loginEmail").value = email;
@@ -329,7 +321,6 @@ registerForm.addEventListener("submit", async (event) => {
 
     let user = data.session?.user ?? null;
 
-    // Sem sessão após o cadastro: tenta iniciar a sessão com as mesmas credenciais.
     if (!user) {
       console.warn("[Weasy/Auth] O cadastro não devolveu sessão. Tentando entrar com as credenciais informadas...");
 
@@ -367,12 +358,13 @@ registerForm.addEventListener("submit", async (event) => {
 
 diagnoseAuthConfig();
 
+/* ---------- Mostrar/ocultar senha ---------- */
 
-// Mostrar/ocultar senha no cadastro.
 document.querySelectorAll("[data-toggle-password]").forEach((button) => {
   button.addEventListener("click", () => {
     const input = document.getElementById(button.dataset.togglePassword);
     if (!input) return;
+
     const show = input.type === "password";
     input.type = show ? "text" : "password";
     button.textContent = show ? "Ocultar" : "Mostrar";
