@@ -102,7 +102,7 @@ exports.handler = async (event) => {
 
     if (event.httpMethod === "GET") {
       const grantsResponse = await fetch(
-        `${url}/rest/v1/admin_free_access_grants?select=user_id,email,full_name,granted_at,expires_at,revoked_at,revoked_by&order=granted_at.desc&limit=500`,
+        `${url}/rest/v1/admin_free_access_grants?select=user_id,email,full_name,granted_at,expires_at,revoked_at,revoked_by&revoked_at=is.null&order=granted_at.desc&limit=500`,
         { headers: serviceHeaders }
       );
 
