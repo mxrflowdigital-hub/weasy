@@ -85,8 +85,6 @@
 
       <div class="company-action-links">
         <a href="candidatos-empresa.html" class="company-primary-button">Buscar candidatos</a>
-        <a href="candidatos-empresa.html?view=resumes" class="company-primary-button">Ver currículos</a>
-        <button type="button" class="company-secondary-button" data-company-tab="settings">+ Adicionar usuário</button>
       </div>
 
       <div class="company-metrics">
@@ -133,6 +131,19 @@
       <section class="company-panel-card">
         <div class="panel-card-heading">
           <div>
+            <h3>Vagas finalizadas</h3>
+            <p>Histórico de vagas encerradas ou canceladas.</p>
+          </div>
+          <button class="company-text-button" type="button" data-company-tab="jobs">Ver histórico →</button>
+        </div>
+        <div id="dashboardFinalizedJobs" class="dashboard-recent-jobs">
+          As vagas encerradas e canceladas aparecerão aqui.
+        </div>
+      </section>
+
+      <section class="company-panel-card">
+        <div class="panel-card-heading">
+          <div>
             <h3>Atividade das vagas</h3>
             <p>Acompanhe as oportunidades cadastradas na plataforma.</p>
           </div>
@@ -167,7 +178,6 @@
       <div class="company-action-links company-action-links--jobs">
         <a href="publicar-vaga.html" class="company-primary-button">+ Publicar vaga</a>
         <a href="candidatos-empresa.html" class="company-primary-button">Buscar candidatos</a>
-        <a href="candidatos-empresa.html?view=resumes" class="company-primary-button">Ver currículos</a>
       </div>
 
       <section class="company-panel-card">
@@ -188,6 +198,10 @@
 
           <button type="button" class="company-jobs-filter" data-job-filter="closed">
             Congeladas
+          </button>
+
+          <button type="button" class="company-jobs-filter" data-job-filter="finalized">
+            Encerradas
           </button>
 
           <button type="button" class="company-jobs-filter" data-job-filter="all">
@@ -284,6 +298,16 @@
             </div>
 
             <div class="company-field">
+              <label for="companyPhone">Telefone</label>
+              <input id="companyPhone" type="tel" autocomplete="tel" placeholder="(00) 00000-0000">
+            </div>
+
+            <div class="company-field">
+              <label for="companyEmail">E-mail da empresa</label>
+              <input id="companyEmail" type="email" autocomplete="email" placeholder="contato@empresa.com.br">
+            </div>
+
+            <div class="company-field">
               <label for="companyCnpj">CNPJ</label>
               <input id="companyCnpj" type="text">
             </div>
@@ -312,6 +336,9 @@
 
           <button type="submit" class="company-primary-button">
             Salvar dados da empresa
+          </button>
+          <button type="button" class="company-secondary-button" id="confirmCompanySave" hidden>
+            Confirmar dados
           </button>
 
           <p id="companyMessage" role="status"></p>
@@ -343,7 +370,7 @@
               <label for="memberRole">Permissão</label>
               <select id="memberRole" required>
                 <option value="recruiter">Recrutador</option>
-                <option value="viewer">Somente visualização</option>
+                <option value="viewer">Consulta de informações</option>
               </select>
             </div>
 

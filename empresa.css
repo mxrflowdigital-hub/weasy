@@ -872,3 +872,17 @@
   .company-calendar-weekdays,.company-calendar-grid { gap:4px; }
   .company-event-item { align-items:flex-start; }
 }
+
+
+/* Weasy — contato da empresa e histórico de vagas */
+.company-job-observation {
+  margin: 8px 0;
+  color: #53627a;
+  font-size: .9rem;
+  line-height: 1.5;
+}
+#confirmCompanySave { margin-left: 8px; }
+#confirmCompanySave[hidden] { display: none !important; }
+@media (max-width: 640px) {
+  #confirmCompanySave { width: 100%; margin: 10px 0 0; }
+}

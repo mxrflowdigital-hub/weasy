@@ -188,7 +188,7 @@ async function initializeCompanyPage() {
 
     const { data: company, error: companyError } = await db
       .from("companies")
-      .select("id, name, cnpj, description, website, city, state")
+      .select("id, name, cnpj, description, website, city, state, contact_phone, contact_email")
       .eq("owner_id", currentUser.id)
       .maybeSingle();
 
@@ -199,6 +199,8 @@ async function initializeCompanyPage() {
 
       document.querySelector("#companyName").value = company.name || "";
       document.querySelector("#companyCnpj").value = company.cnpj || "";
+      document.querySelector("#companyPhone").value = company.contact_phone || "";
+      document.querySelector("#companyEmail").value = company.contact_email || "";
       document.querySelector("#companyCity").value = company.city || "";
       document.querySelector("#companyState").value = company.state || "";
       document.querySelector("#companyWebsite").value = company.website || "";
@@ -249,7 +251,7 @@ async function loadCompanyJobs() {
 
   const { data: jobs, error } = await db
     .from("jobs")
-    .select("id, title, city, state, status, created_at")
+    .select("id, title, city, state, status, created_at, closure_note")
     .eq("company_id", companyId)
     .order("created_at", { ascending: false });
 
@@ -261,6 +263,7 @@ async function loadCompanyJobs() {
   }
 
   companyJobs = jobs || [];
+  renderDashboardFinalizedJobs();
 
   const publishedJobs = companyJobs.filter(
     job => job.status === "published"
@@ -378,10 +381,63 @@ function getJobStatusLabel(status) {
     published: "Ativa",
     draft: "Rascunho",
     closed: "Congelada",
-    frozen: "Congelada"
+    frozen: "Congelada",
+    finished: "Encerrada",
+    cancelled: "Cancelada"
   };
 
   return labels[status] || status || "Indefinido";
+}
+
+function renderDashboardFinalizedJobs() {
+  const target = document.querySelector("#dashboardFinalizedJobs");
+  if (!target) return;
+  target.replaceChildren();
+
+  const finalized = companyJobs.filter(job =>
+    job.status === "finished" || job.status === "cancelled"
+  );
+
+  if (!finalized.length) {
+    target.textContent = "Nenhuma vaga finalizada até o momento.";
+    return;
+  }
+
+  finalized.forEach(job => {
+    const item = createElement("article", undefined, "company-job-item");
+    item.append(
+      createElement("h3", job.title || "Vaga sem título"),
+      createElement(
+        "p",
+        `${job.status === "finished" ? "Encerrada" : "Cancelada"}${job.closure_note ? " — " + job.closure_note : ""}`
+      )
+    );
+    target.appendChild(item);
+  });
+}
+
+async function finalizeCompanyJob(job, finalStatus) {
+  const action = finalStatus === "finished" ? "encerrar" : "cancelar";
+  const observation = window.prompt("Adicione uma observação sobre esta decisão (opcional):");
+  if (observation === null) return;
+
+  if (!window.confirm(`Confirma ${action} a vaga "${job.title}"?`)) return;
+
+  try {
+    const { error } = await db.from("jobs")
+      .update({
+        status: finalStatus,
+        closure_note: observation.trim() || null
+      })
+      .eq("id", job.id)
+      .eq("company_id", companyId);
+
+    if (error) throw error;
+    await loadCompanyJobs();
+  } catch (error) {
+    console.error(error);
+    alert("Não foi possível atualizar a vaga: " + error.message);
+  }
 }
 
 function renderJobsList() {
@@ -400,6 +456,12 @@ function renderJobsList() {
   if (currentJobFilter === "closed") {
     filteredJobs = companyJobs.filter(
       job => job.status === "closed" || job.status === "frozen"
+    );
+  }
+
+  if (currentJobFilter === "finalized") {
+    filteredJobs = companyJobs.filter(job =>
+      job.status === "finished" || job.status === "cancelled"
     );
   }
 
@@ -466,6 +528,7 @@ function renderJobsList() {
       "company-pdf-button"
     );
     toggleJobButton.type = "button";
+    toggleJobButton.hidden = ["finished", "cancelled"].includes(job.status);
     toggleJobButton.addEventListener("click", async () => {
       const nextStatus = job.status === "published" ? "closed" : "published";
       if (nextStatus === "published") {
@@ -492,13 +555,32 @@ function renderJobsList() {
       }
     });
 
+    const observation = createElement(
+      "p",
+      job.closure_note ? `Observação: ${job.closure_note}` : "",
+      "company-job-observation"
+    );
+
+    const finishButton = createElement("button", "Encerrar vaga", "company-pdf-button");
+    finishButton.type = "button";
+    finishButton.disabled = ["finished", "cancelled"].includes(job.status);
+    finishButton.addEventListener("click", () => finalizeCompanyJob(job, "finished"));
+
+    const cancelButton = createElement("button", "Cancelar vaga", "company-pdf-button");
+    cancelButton.type = "button";
+    cancelButton.disabled = ["finished", "cancelled"].includes(job.status);
+    cancelButton.addEventListener("click", () => finalizeCompanyJob(job, "cancelled"));
+
     card.append(
       title,
       location,
       status,
+      ...(job.closure_note ? [observation] : []),
       candidatesButton,
       copyButton,
-      toggleJobButton
+      toggleJobButton,
+      finishButton,
+      cancelButton
     );
 
     list.appendChild(card);
@@ -535,7 +617,9 @@ form.addEventListener("submit", async event => {
       city: document.querySelector("#companyCity").value.trim(),
       state: document.querySelector("#companyState").value.trim().toUpperCase(),
       website: document.querySelector("#companyWebsite").value.trim() || null,
-      description: document.querySelector("#companyDescription").value.trim()
+      description: document.querySelector("#companyDescription").value.trim(),
+      contact_phone: document.querySelector("#companyPhone").value.trim() || null,
+      contact_email: document.querySelector("#companyEmail").value.trim() || null
     };
 
     let result;
@@ -562,7 +646,13 @@ form.addEventListener("submit", async event => {
 
     updateCompanyName(companyData.name);
 
-    showMessage("Dados da empresa salvos com sucesso!");
+    showMessage("Dados salvos. Confira as informações e clique em Confirmar dados.");
+    const confirmButton = document.querySelector("#confirmCompanySave");
+    confirmButton.hidden = false;
+    confirmButton.onclick = () => {
+      confirmButton.hidden = true;
+      showMessage("Dados da empresa confirmados com sucesso!");
+    };
 
     await loadCompanyJobs();
     await loadCompanyEvents();
