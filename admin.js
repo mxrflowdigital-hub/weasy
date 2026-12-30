@@ -141,6 +141,15 @@ function formatDate(value) {
   });
 }
 
+function formatDateOnly(value) {
+  if (!value) return "—";
+
+  const parts = String(value).split("-");
+  if (parts.length !== 3) return "—";
+
+  return `${parts[2]}/${parts[1]}/${parts[0]}`;
+}
+
 function formatMoney(value) {
   const number = Number(value);
 
@@ -421,14 +430,22 @@ function setRanking(nameElement, countElement, name, count) {
 async function fetchAllRows(table, columns, pageSize = 1000) {
   const rows = [];
   let from = 0;
+
   while (true) {
-    const { data, error } = await db.from(table).select(columns).range(from, from + pageSize - 1);
+    const { data, error } = await db
+      .from(table)
+      .select(columns)
+      .range(from, from + pageSize - 1);
+
     if (error) throw error;
+
     const page = data || [];
     rows.push(...page);
+
     if (page.length < pageSize) break;
     from += pageSize;
   }
+
   return rows;
 }
 
@@ -478,14 +495,30 @@ let topApplicationsChartInstance = null;
 function renderTopTenChart(canvas, previous, rows, label) {
   if (!canvas || typeof Chart === "undefined") return previous;
   if (previous) previous.destroy();
+
   const top = rows.slice(0, 10);
+
   return new Chart(canvas, {
     type: "bar",
     data: {
       labels: top.map((item) => item.name),
-      datasets: [{ label, data: top.map((item) => item.count), backgroundColor: "#2875ed", borderRadius: 6 }]
+      datasets: [{
+        label,
+        data: top.map((item) => item.count),
+        backgroundColor: "#2875ed",
+        borderRadius: 6,
+      }],
     },
-    options: { indexAxis: "y", responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true, ticks: { precision: 0 } }, y: { grid: { display: false } } } }
+    options: {
+      indexAxis: "y",
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { beginAtZero: true, ticks: { precision: 0 } },
+        y: { grid: { display: false } },
+      },
+    },
   });
 }
 
@@ -495,6 +528,7 @@ async function loadCompanyRankings() {
       fetchAllRows("jobs", "id, company_id, status"),
       fetchAllRows("applications", "job_id, candidate_id"),
     ]);
+
     const publishedJobs = jobs.filter((job) => job.status === "published");
     const jobsByCompany = new Map();
     const jobCompanyMap = new Map(jobs.map((job) => [job.id, job.company_id]));
@@ -502,69 +536,151 @@ async function loadCompanyRankings() {
 
     publishedJobs.forEach((job) => {
       if (!job.company_id) return;
-      jobsByCompany.set(job.company_id, (jobsByCompany.get(job.company_id) || 0) + 1);
+
+      jobsByCompany.set(
+        job.company_id,
+        (jobsByCompany.get(job.company_id) || 0) + 1
+      );
     });
 
     applications.forEach((application) => {
       const companyId = jobCompanyMap.get(application.job_id);
+
       if (!companyId || !application.candidate_id) return;
-      if (!candidatesByCompany.has(companyId)) candidatesByCompany.set(companyId, new Set());
+
+      if (!candidatesByCompany.has(companyId)) {
+        candidatesByCompany.set(companyId, new Set());
+      }
+
       candidatesByCompany.get(companyId).add(application.candidate_id);
     });
 
-    const companyIds = unique([...jobsByCompany.keys(), ...candidatesByCompany.keys()]);
+    const companyIds = unique([
+      ...jobsByCompany.keys(),
+      ...candidatesByCompany.keys(),
+    ]);
+
     const companies = await selectByIds("companies", "id, name", companyIds);
-    const names = new Map(companies.map((company) => [company.id, company.name || "Empresa sem nome"]));
+    const names = new Map(
+      companies.map((company) => [company.id, company.name || "Empresa sem nome"])
+    );
 
     const jobsRanking = [...jobsByCompany.entries()]
-      .map(([id, count]) => ({ id, name: names.get(id) || "Empresa", count }))
+      .map(([id, count]) => ({
+        id,
+        name: names.get(id) || "Empresa",
+        count,
+      }))
       .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, "pt-BR"));
 
     const candidatesRanking = [...candidatesByCompany.entries()]
-      .map(([id, candidates]) => ({ id, name: names.get(id) || "Empresa", count: candidates.size }))
+      .map(([id, candidates]) => ({
+        id,
+        name: names.get(id) || "Empresa",
+        count: candidates.size,
+      }))
       .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, "pt-BR"));
 
-    topJobsChartInstance = renderTopTenChart(els.metrics.topJobsChart, topJobsChartInstance, jobsRanking, "Vagas publicadas");
-    topApplicationsChartInstance = renderTopTenChart(els.metrics.topApplicationsChart, topApplicationsChartInstance, candidatesRanking, "Currículos recebidos");
+    topJobsChartInstance = renderTopTenChart(
+      els.metrics.topJobsChart,
+      topJobsChartInstance,
+      jobsRanking,
+      "Vagas publicadas"
+    );
+
+    topApplicationsChartInstance = renderTopTenChart(
+      els.metrics.topApplicationsChart,
+      topApplicationsChartInstance,
+      candidatesRanking,
+      "Currículos recebidos"
+    );
 
     const topJobs = jobsRanking[0];
     const topCandidates = candidatesRanking[0];
-    setRanking(els.metrics.topJobsName, els.metrics.topJobsCount, topJobs?.name || "Ainda sem dados", topJobs?.count || 0);
-    setRanking(els.metrics.topApplicationsName, els.metrics.topApplicationsCount, topCandidates?.name || "Ainda sem dados", topCandidates?.count || 0);
+
+    setRanking(
+      els.metrics.topJobsName,
+      els.metrics.topJobsCount,
+      topJobs?.name || "Ainda sem dados",
+      topJobs?.count || 0
+    );
+
+    setRanking(
+      els.metrics.topApplicationsName,
+      els.metrics.topApplicationsCount,
+      topCandidates?.name || "Ainda sem dados",
+      topCandidates?.count || 0
+    );
 
     const activity = companyIds.map((id) => {
       const published = jobsByCompany.get(id) || 0;
       const candidates = candidatesByCompany.get(id)?.size || 0;
-      return { id, name: names.get(id) || "Empresa", published, candidates, total: published + candidates };
-    }).sort((a, b) => b.total - a.total || b.candidates - a.candidates || b.published - a.published).slice(0, 10);
+
+      return {
+        id,
+        name: names.get(id) || "Empresa",
+        published,
+        candidates,
+        total: published + candidates,
+      };
+    }).sort((a, b) =>
+      b.total - a.total ||
+      b.candidates - a.candidates ||
+      b.published - a.published
+    ).slice(0, 10);
 
     if (els.metrics.companyActivityBody) {
       els.metrics.companyActivityBody.replaceChildren();
+
       if (!activity.length) {
         const row = document.createElement("tr");
         const cell = document.createElement("td");
+
         cell.colSpan = 5;
         cell.textContent = "Ainda não há movimentações registradas.";
+
         row.append(cell);
         els.metrics.companyActivityBody.append(row);
       } else {
         activity.forEach((item, index) => {
           const row = document.createElement("tr");
-          [String(index + 1), item.name, String(item.published), String(item.candidates), String(item.total)].forEach((value) => {
+
+          [
+            String(index + 1),
+            item.name,
+            String(item.published),
+            String(item.candidates),
+            String(item.total),
+          ].forEach((value) => {
             const cell = document.createElement("td");
             cell.textContent = value;
             row.append(cell);
           });
+
           els.metrics.companyActivityBody.append(row);
         });
       }
     }
   } catch (error) {
     console.error("[Weasy/Admin] Falha nos rankings das empresas:", error);
-    setRanking(els.metrics.topJobsName, els.metrics.topJobsCount, "Indisponível", "—");
-    setRanking(els.metrics.topApplicationsName, els.metrics.topApplicationsCount, "Indisponível", "—");
+
+    setRanking(
+      els.metrics.topJobsName,
+      els.metrics.topJobsCount,
+      "Indisponível",
+      "—"
+    );
+
+    setRanking(
+      els.metrics.topApplicationsName,
+      els.metrics.topApplicationsCount,
+      "Indisponível",
+      "—"
+    );
+
     if (els.metrics.companyActivityBody) {
-      els.metrics.companyActivityBody.textContent = "Não foi possível carregar a movimentação das empresas.";
+      els.metrics.companyActivityBody.textContent =
+        "Não foi possível carregar a movimentação das empresas.";
     }
   }
 }
@@ -615,7 +731,6 @@ async function loadCounts() {
           : String(result.count ?? 0);
       }
     });
-
   } catch (error) {
     console.error("[Weasy/Admin] Falha ao carregar contadores:", error);
   }
@@ -688,7 +803,6 @@ async function loadApplications() {
     state.related = related;
 
     renderList();
-
   } catch (error) {
     if (loadId !== state.loadId) return;
 
@@ -704,7 +818,6 @@ async function loadApplications() {
         ? error.message
         : `Não foi possível carregar as candidaturas: ${error.message || "erro desconhecido."}`
     );
-
   } finally {
     if (loadId === state.loadId) {
       els.tableWrap.removeAttribute("aria-busy");
@@ -961,7 +1074,6 @@ function buildResumeSection(resume) {
       }, [pdfButton]),
       pdfStatus
     );
-
   } else {
     children.push(
       el("p", {
@@ -1074,7 +1186,6 @@ async function openDetails(row) {
     );
 
     renderStatusSection();
-
   } catch (error) {
     if (detailId !== state.detailId) return;
 
@@ -1128,7 +1239,6 @@ async function openResumePdf(path, button, statusElement) {
         )
       );
     }
-
   } catch (error) {
     if (popup) popup.close();
 
@@ -1137,7 +1247,6 @@ async function openResumePdf(path, button, statusElement) {
     statusElement.className = "admin-pdf-status admin-pdf-status--error";
     statusElement.textContent =
       "Não foi possível gerar o link do PDF. Verifique as permissões do armazenamento.";
-
   } finally {
     button.disabled = false;
   }
@@ -1195,11 +1304,9 @@ async function requestStatusChange(newStatus) {
     ]);
 
     showToast(`Status alterado para "${STATUS[newStatus]}".`);
-
   } catch (error) {
     console.error("[Weasy/Admin] Falha ao atualizar status:", error);
     showToast(error.message || "Não foi possível atualizar o status.", true);
-
   } finally {
     state.busy = false;
     renderStatusSection();
@@ -1304,7 +1411,7 @@ function bindEvents() {
   });
 }
 
-/* 12. INICIALIZAÇÃO */
+/* 12. INICIALIZAÇÃO E CONTATOS */
 
 async function adminAccessToken() {
   const { data } = await db.auth.getSession();
@@ -1314,109 +1421,305 @@ async function adminAccessToken() {
 async function loadAdminCompanyEmails() {
   const container = $("#adminCompanyEmails");
   if (!container) return;
+
   try {
     const token = await adminAccessToken();
-    const response = await fetch("/.netlify/functions/admin-companies", { headers: { Authorization: `Bearer ${token}` } });
+
+    const response = await fetch("/.netlify/functions/admin-companies", {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+
     const result = await response.json();
-    if (!response.ok) throw new Error(result.error || "Falha ao consultar empresas.");
+
+    if (!response.ok) {
+      throw new Error(result.error || "Falha ao consultar empresas.");
+    }
+
     container.replaceChildren();
-    if (!result.companies?.length) { container.textContent = "Nenhuma empresa cadastrada."; return; }
+
+    if (!result.companies?.length) {
+      container.textContent = "Nenhuma empresa cadastrada.";
+      return;
+    }
+
     result.companies.forEach((company) => {
       const label = document.createElement("label");
       label.className = "admin-company-email-row";
+
       const checkbox = document.createElement("input");
       checkbox.type = "checkbox";
       checkbox.className = "company-email-check";
       checkbox.value = company.email || "";
       checkbox.disabled = !company.email;
+
       const text = document.createElement("span");
-      text.textContent = `${company.name || "Empresa"} — ${company.email || "E-mail não localizado"} — cadastro: ${formatDate(company.created_at)}`;
+      text.textContent =
+        `${company.name || "Empresa"} — ${company.email || "E-mail não localizado"} — cadastro: ${formatDate(company.created_at)}`;
+
       label.append(checkbox, text);
       container.append(label);
     });
-  } catch (error) { container.textContent = error.message; }
+  } catch (error) {
+    container.textContent = error.message;
+  }
+}
+
+/* 13. ACESSOS GRATUITOS */
+
+function createTableCell(value) {
+  const cell = document.createElement("td");
+  cell.textContent = value ?? "—";
+  return cell;
+}
+
+function freeAccessStatus(grant) {
+  if (grant.status) return grant.status;
+
+  if (grant.revoked_at) return "Removido";
+
+  if (grant.expires_at) {
+    const today = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "America/Sao_Paulo",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    }).format(new Date());
+
+    if (grant.expires_at < today) return "Expirado";
+  }
+
+  return "Ativo";
+}
+
+async function removeFreeAccess(userId, name) {
+  const confirmed = await askConfirmation(
+    `Deseja remover o acesso gratuito de ${name}? Essa ação não cancela assinaturas pagas.`,
+    "Remover acesso"
+  );
+
+  if (!confirmed) return;
+
+  try {
+    const token = await adminAccessToken();
+
+    const response = await fetch("/.netlify/functions/admin-free-user", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({
+        action: "remove",
+        userId,
+      }),
+    });
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(result.error || "Não foi possível remover o acesso.");
+    }
+
+    showToast("Acesso gratuito removido.");
+    await loadAdminFreeAccess();
+  } catch (error) {
+    console.error("[Weasy/Admin] Erro ao remover acesso:", error);
+    showToast(error.message, true);
+  }
 }
 
 async function loadAdminFreeAccess() {
   const card = $("#adminFreeUserCard");
   if (!card) return;
+
   try {
     const token = await adminAccessToken();
+
     const response = await fetch("/.netlify/functions/admin-free-user", {
       headers: { Authorization: `Bearer ${token}` },
     });
+
     const result = await response.json();
+
     if (!response.ok) {
       card.hidden = true;
-      if (response.status !== 403) console.warn("[Weasy/Admin] Acesso cortesia:", result.error);
+
+      if (response.status !== 403) {
+        console.warn("[Weasy/Admin] Acesso cortesia:", result.error);
+      }
+
       return;
     }
-    if (!result.isOwner) { card.hidden = true; return; }
+
+    if (!result.isOwner) {
+      card.hidden = true;
+      return;
+    }
+
     card.hidden = false;
+
     const body = $("#adminFreeAccessBody");
+    if (!body) return;
+
     body.replaceChildren();
+
     if (!result.grants?.length) {
       const row = document.createElement("tr");
       const cell = document.createElement("td");
-      cell.colSpan = 3;
-      cell.textContent = "Nenhum usuário liberado gratuitamente ainda.";
+
+      cell.colSpan = 6;
+      cell.textContent = "Nenhuma empresa liberada gratuitamente ainda.";
+
       row.append(cell);
       body.append(row);
       return;
     }
+
     result.grants.forEach((grant) => {
       const row = document.createElement("tr");
-      [grant.full_name || "—", grant.email || "—", formatDate(grant.granted_at)].forEach((value) => {
-        const cell = document.createElement("td");
-        cell.textContent = value;
-        row.append(cell);
-      });
+      const status = freeAccessStatus(grant);
+
+      row.append(
+        createTableCell(grant.full_name || "—"),
+        createTableCell(grant.email || "—"),
+        createTableCell(formatDate(grant.granted_at)),
+        createTableCell(formatDateOnly(grant.expires_at)),
+        createTableCell(status)
+      );
+
+      const actionCell = document.createElement("td");
+
+      if (status === "Ativo") {
+        const removeButton = document.createElement("button");
+
+        removeButton.type = "button";
+        removeButton.className = "admin-btn";
+        removeButton.textContent = "Remover";
+
+        removeButton.addEventListener("click", () => {
+          removeFreeAccess(
+            grant.user_id,
+            grant.full_name || grant.email || "esta empresa"
+          );
+        });
+
+        actionCell.append(removeButton);
+      } else {
+        actionCell.textContent = "—";
+      }
+
+      row.append(actionCell);
       body.append(row);
     });
   } catch (error) {
     card.hidden = true;
-    console.error("[Weasy/Admin] Não foi possível carregar acessos gratuitos:", error);
+    console.error(
+      "[Weasy/Admin] Não foi possível carregar acessos gratuitos:",
+      error
+    );
   }
 }
+
+/* 14. FERRAMENTAS ADMINISTRATIVAS */
 
 function bindAdminCompanyTools() {
   const selectAll = $("#selectAllCompanyEmails");
   const copy = $("#copyCompanyEmails");
   const form = $("#adminFreeUserForm");
+
   selectAll?.addEventListener("click", () => {
-    const boxes = [...document.querySelectorAll(".company-email-check:not(:disabled)")];
-    const allChecked = boxes.length > 0 && boxes.every((box) => box.checked);
-    boxes.forEach((box) => { box.checked = !allChecked; });
-    selectAll.textContent = allChecked ? "Selecionar todos" : "Desmarcar todos";
+    const boxes = [
+      ...document.querySelectorAll(".company-email-check:not(:disabled)"),
+    ];
+
+    const allChecked =
+      boxes.length > 0 && boxes.every((box) => box.checked);
+
+    boxes.forEach((box) => {
+      box.checked = !allChecked;
+    });
+
+    selectAll.textContent = allChecked
+      ? "Selecionar todos"
+      : "Desmarcar todos";
   });
+
   copy?.addEventListener("click", async () => {
-    const emails = [...document.querySelectorAll(".company-email-check:checked")].map((box) => box.value).filter(Boolean);
-    if (!emails.length) { showToast("Selecione pelo menos um e-mail.", true); return; }
-    try { await navigator.clipboard.writeText(emails.join("; ")); showToast(`${emails.length} e-mail(s) copiado(s).`); }
-    catch { showToast("Não foi possível copiar os e-mails.", true); }
+    const emails = [
+      ...document.querySelectorAll(".company-email-check:checked"),
+    ]
+      .map((box) => box.value)
+      .filter(Boolean);
+
+    if (!emails.length) {
+      showToast("Selecione pelo menos um e-mail.", true);
+      return;
+    }
+
+    try {
+      await navigator.clipboard.writeText(emails.join("; "));
+      showToast(`${emails.length} e-mail(s) copiado(s).`);
+    } catch {
+      showToast("Não foi possível copiar os e-mails.", true);
+    }
   });
+
   form?.addEventListener("submit", async (event) => {
     event.preventDefault();
+
     const message = $("#adminFreeUserMessage");
     const button = form.querySelector("button[type='submit']");
+    const name = $("#freeUserName")?.value.trim();
+    const email = $("#freeUserEmail")?.value.trim();
+    const expiresAt = $("#freeUserExpiresAt")?.value;
+
+    if (!expiresAt) {
+      message.textContent = "Informe a data limite de acesso.";
+      return;
+    }
+
     button.disabled = true;
-    message.textContent = "Enviando convite gratuito...";
+    message.textContent = "Enviando convite gratuito para empresa...";
+
     try {
       const token = await adminAccessToken();
+
       const response = await fetch("/.netlify/functions/admin-free-user", {
         method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ name: $("#freeUserName").value.trim(), email: $("#freeUserEmail").value.trim() }),
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          name,
+          email,
+          expiresAt,
+        }),
       });
+
       const result = await response.json();
-      if (!response.ok) throw new Error(result.error || "Não foi possível liberar o usuário.");
-      message.textContent = `Usuário convidado gratuitamente. Data de liberação: ${formatDate(result.grantedAt)}.`;
+
+      if (!response.ok) {
+        throw new Error(
+          result.error || "Não foi possível liberar o usuário."
+        );
+      }
+
+      message.textContent =
+        `Convite de empresa enviado. Validade até ${formatDateOnly(expiresAt)}.`;
+
       form.reset();
+
       await loadAdminFreeAccess();
-    } catch (error) { message.textContent = error.message; }
-    finally { button.disabled = false; }
+    } catch (error) {
+      message.textContent = error.message;
+    } finally {
+      button.disabled = false;
+    }
   });
 }
+
+/* 15. INICIALIZAÇÃO */
 
 async function initializeAdminPage() {
   try {
@@ -1437,11 +1740,11 @@ async function initializeAdminPage() {
       loadAdminCompanyEmails(),
       loadAdminFreeAccess(),
     ]);
-
   } catch (error) {
     console.error("[Weasy/Admin] Erro ao iniciar o painel:", error);
 
     els.app.hidden = true;
+
     showGate(
       "Ocorreu um erro ao carregar o painel. Tente novamente.",
       true

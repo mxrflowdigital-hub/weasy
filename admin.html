@@ -43,14 +43,10 @@
 
   <main id="adminApp" class="admin-main" hidden>
 
-    <!-- INTRODUÇÃO -->
-
     <section class="admin-intro">
       <div class="admin-intro__content">
         <span class="admin-eyebrow">CENTRAL DE GESTÃO WEASY</span>
-
         <h1>Painel administrativo</h1>
-
         <p>
           Acompanhe o desempenho da plataforma, gerencie empresas
           e acompanhe todas as candidaturas em um só lugar.
@@ -63,24 +59,19 @@
       </div>
     </section>
 
-    <!-- VISÃO GERAL -->
-
     <section class="admin-overview" aria-labelledby="overviewTitle">
-
       <div class="admin-section-heading">
         <div>
           <span class="admin-eyebrow">DESEMPENHO</span>
           <h2 id="overviewTitle">Visão geral do negócio</h2>
           <p>Indicadores gerais da sua plataforma.</p>
         </div>
-
         <span id="metricsUpdatedAt" class="admin-updated">
           Atualizando indicadores...
         </span>
       </div>
 
       <div class="admin-metrics">
-
         <article class="admin-metric-card admin-metric-card--featured">
           <div class="admin-metric-card__top">
             <span class="admin-metric-icon" aria-hidden="true">
@@ -92,12 +83,8 @@
             </span>
             <span class="admin-metric-label">Assinantes</span>
           </div>
-
           <strong id="metricSubscribers" class="admin-metric-value">—</strong>
-
-          <span class="admin-metric-description">
-            Registros na tabela de assinaturas
-          </span>
+          <span class="admin-metric-description">Registros na tabela de assinaturas</span>
         </article>
 
         <article class="admin-metric-card">
@@ -110,12 +97,8 @@
             </span>
             <span class="admin-metric-label">Empresas cadastradas</span>
           </div>
-
           <strong id="metricCompanies" class="admin-metric-value">—</strong>
-
-          <span class="admin-metric-description">
-            Empresas registradas na Weasy
-          </span>
+          <span class="admin-metric-description">Empresas registradas na Weasy</span>
         </article>
 
         <article class="admin-metric-card">
@@ -127,21 +110,13 @@
             </span>
             <span class="admin-metric-label">Candidaturas recebidas</span>
           </div>
-
           <strong id="adminTotalApplications" class="admin-metric-value">—</strong>
-
-          <span class="admin-metric-description">
-            Total de candidaturas na plataforma
-          </span>
+          <span class="admin-metric-description">Total de candidaturas na plataforma</span>
         </article>
-
       </div>
     </section>
 
-    <!-- RANKING DE CLIENTES -->
-
     <section class="admin-rankings" aria-labelledby="rankingTitle">
-
       <div class="admin-section-heading">
         <div>
           <span class="admin-eyebrow">ATIVIDADE DAS EMPRESAS</span>
@@ -151,27 +126,17 @@
       </div>
 
       <div class="admin-ranking-grid">
-
         <article class="admin-ranking-card">
           <div class="admin-ranking-card__icon">
             <svg viewBox="0 0 24 24">
               <path d="M12 20V10M18 20V4M6 20v-4"/>
             </svg>
           </div>
-
           <div class="admin-ranking-card__content">
-            <span class="admin-ranking-label">
-              MAIOR PUBLICADOR DE VAGAS
-            </span>
-
+            <span class="admin-ranking-label">MAIOR PUBLICADOR DE VAGAS</span>
             <h3 id="metricTopJobsName">Carregando...</h3>
-
-            <p>
-              <strong id="metricTopJobsCount">—</strong>
-              vagas publicadas
-            </p>
+            <p><strong id="metricTopJobsCount">—</strong> vagas publicadas</p>
           </div>
-
           <span class="admin-ranking-position">01</span>
         </article>
 
@@ -183,23 +148,13 @@
               <path d="M20 8v6M17 11h6"/>
             </svg>
           </div>
-
           <div class="admin-ranking-card__content">
-            <span class="admin-ranking-label">
-              MAIS CANDIDATURAS RECEBIDAS
-            </span>
-
+            <span class="admin-ranking-label">MAIS CANDIDATURAS RECEBIDAS</span>
             <h3 id="metricTopApplicationsName">Carregando...</h3>
-
-            <p>
-              <strong id="metricTopApplicationsCount">—</strong>
-              candidaturas recebidas
-            </p>
+            <p><strong id="metricTopApplicationsCount">—</strong> candidaturas recebidas</p>
           </div>
-
           <span class="admin-ranking-position">02</span>
         </article>
-
       </div>
 
       <div class="admin-chart-grid">
@@ -223,8 +178,18 @@
         </div>
         <div class="admin-table-wrap">
           <table class="admin-table">
-            <thead><tr><th>Posição</th><th>Empresa</th><th>Vagas publicadas</th><th>Currículos recebidos</th><th>Movimentações</th></tr></thead>
-            <tbody id="adminCompanyActivityBody"><tr><td colspan="5">Carregando dados...</td></tr></tbody>
+            <thead>
+              <tr>
+                <th>Posição</th>
+                <th>Empresa</th>
+                <th>Vagas publicadas</th>
+                <th>Currículos recebidos</th>
+                <th>Movimentações</th>
+              </tr>
+            </thead>
+            <tbody id="adminCompanyActivityBody">
+              <tr><td colspan="5">Carregando dados...</td></tr>
+            </tbody>
           </table>
         </div>
       </article>
@@ -232,36 +197,80 @@
 
     <section class="admin-card admin-company-directory">
       <div class="admin-card__heading">
-        <div><span class="admin-eyebrow">CONTATOS</span><h2>Empresas e e-mails</h2><p>Consulte os contatos das empresas cadastradas.</p></div>
-        <button id="selectAllCompanyEmails" class="admin-btn" type="button">Selecionar todos</button>
+        <div>
+          <span class="admin-eyebrow">CONTATOS</span>
+          <h2>Empresas e e-mails</h2>
+          <p>Consulte os contatos das empresas cadastradas.</p>
+        </div>
+        <button id="selectAllCompanyEmails" class="admin-btn" type="button">
+          Selecionar todos
+        </button>
       </div>
-      <div id="adminCompanyEmails" class="admin-company-email-list">Carregando empresas...</div>
-      <button id="copyCompanyEmails" class="admin-btn admin-btn--primary" type="button">Copiar e-mails selecionados</button>
+      <div id="adminCompanyEmails" class="admin-company-email-list">
+        Carregando empresas...
+      </div>
+      <button id="copyCompanyEmails" class="admin-btn admin-btn--primary" type="button">
+        Copiar e-mails selecionados
+      </button>
     </section>
 
+    <!-- ACESSO GRATUITO PARA EMPRESAS -->
     <section id="adminFreeUserCard" class="admin-card admin-free-user-card" hidden>
-      <div class="admin-card__heading"><div><span class="admin-eyebrow">ACESSO CORTESIA — DONO DA PLATAFORMA</span><h2>Adicionar usuário gratuito</h2><p>Envie um convite gratuito para criar uma conta de candidato. Esta ação é exclusiva do dono da Weasy.</p></div></div>
+      <div class="admin-card__heading">
+        <div>
+          <span class="admin-eyebrow">ACESSO CORTESIA — DONO DA PLATAFORMA</span>
+          <h2>Adicionar empresa gratuita</h2>
+          <p>Convide uma empresa e determine até quando ela poderá utilizar a Weasy.</p>
+        </div>
+      </div>
+
       <form id="adminFreeUserForm" class="admin-free-user-form">
-        <label>Nome completo<input id="freeUserName" type="text" required maxlength="120"></label>
-        <label>E-mail<input id="freeUserEmail" type="email" required></label>
-        <button class="admin-btn admin-btn--primary" type="submit">Liberar usuário gratuitamente</button>
+        <label>
+          Nome completo do responsável
+          <input id="freeUserName" type="text" required maxlength="120">
+        </label>
+
+        <label>
+          E-mail da empresa
+          <input id="freeUserEmail" type="email" required>
+        </label>
+
+        <label>
+          Data limite de acesso
+          <input id="freeUserExpiresAt" type="date" required>
+        </label>
+
+        <button class="admin-btn admin-btn--primary" type="submit">
+          Liberar empresa gratuitamente
+        </button>
       </form>
+
       <p id="adminFreeUserMessage" role="status"></p>
+
       <div class="admin-free-access-history">
-        <h3>Usuários liberados gratuitamente</h3>
+        <h3>Empresas com acesso gratuito</h3>
         <div class="admin-table-wrap">
           <table class="admin-table">
-            <thead><tr><th>Usuário</th><th>E-mail</th><th>Data de liberação</th></tr></thead>
-            <tbody id="adminFreeAccessBody"><tr><td colspan="3">Carregando...</td></tr></tbody>
+            <thead>
+              <tr>
+                <th>Empresa / responsável</th>
+                <th>E-mail</th>
+                <th>Data de liberação</th>
+                <th>Data limite</th>
+                <th>Status</th>
+                <th>Ação</th>
+              </tr>
+            </thead>
+            <tbody id="adminFreeAccessBody">
+              <tr><td colspan="6">Carregando...</td></tr>
+            </tbody>
           </table>
         </div>
       </div>
     </section>
 
     <!-- GESTÃO DE CANDIDATURAS -->
-
     <section class="admin-card" aria-labelledby="listTitle">
-
       <div class="admin-card__heading">
         <div>
           <span class="admin-eyebrow">RECRUTAMENTO</span>
@@ -271,15 +280,11 @@
             o andamento dos processos seletivos.
           </p>
         </div>
-
         <span class="admin-card__badge">GERENCIAMENTO</span>
       </div>
 
       <form id="filterForm" class="admin-search" role="search">
-        <label for="searchInput" class="sr-only">
-          Buscar candidaturas
-        </label>
-
+        <label for="searchInput" class="sr-only">Buscar candidaturas</label>
         <input
           id="searchInput"
           type="search"
@@ -287,67 +292,33 @@
           autocomplete="off"
           placeholder="Buscar por candidato, vaga ou empresa"
         >
-
-        <button type="submit" class="admin-btn admin-btn--primary">
-          Buscar
-        </button>
+        <button type="submit" class="admin-btn admin-btn--primary">Buscar</button>
       </form>
 
-      <div
-        id="statusFilters"
-        class="admin-filters"
-        role="group"
-        aria-label="Filtrar por status"
-      >
-
-        <button type="button" class="admin-filter"
-          data-status="" aria-pressed="true">
-          Todas
-          <span class="admin-filter__count" data-count="all">–</span>
+      <div id="statusFilters" class="admin-filters" role="group" aria-label="Filtrar por status">
+        <button type="button" class="admin-filter" data-status="" aria-pressed="true">
+          Todas <span class="admin-filter__count" data-count="all">–</span>
         </button>
-
-        <button type="button" class="admin-filter"
-          data-status="pending" aria-pressed="false">
-          Nova
-          <span class="admin-filter__count" data-count="pending">–</span>
+        <button type="button" class="admin-filter" data-status="pending" aria-pressed="false">
+          Nova <span class="admin-filter__count" data-count="pending">–</span>
         </button>
-
-        <button type="button" class="admin-filter"
-          data-status="viewed" aria-pressed="false">
-          Em análise
-          <span class="admin-filter__count" data-count="viewed">–</span>
+        <button type="button" class="admin-filter" data-status="viewed" aria-pressed="false">
+          Em análise <span class="admin-filter__count" data-count="viewed">–</span>
         </button>
-
-        <button type="button" class="admin-filter"
-          data-status="approved" aria-pressed="false">
-          Aprovada
-          <span class="admin-filter__count" data-count="approved">–</span>
+        <button type="button" class="admin-filter" data-status="approved" aria-pressed="false">
+          Aprovada <span class="admin-filter__count" data-count="approved">–</span>
         </button>
-
-        <button type="button" class="admin-filter"
-          data-status="rejected" aria-pressed="false">
-          Reprovada
-          <span class="admin-filter__count" data-count="rejected">–</span>
+        <button type="button" class="admin-filter" data-status="rejected" aria-pressed="false">
+          Reprovada <span class="admin-filter__count" data-count="rejected">–</span>
         </button>
-
       </div>
 
-      <p
-        id="adminSummary"
-        class="admin-summary"
-        role="status"
-        aria-live="polite"
-      ></p>
-
+      <p id="adminSummary" class="admin-summary" role="status" aria-live="polite"></p>
       <p id="adminError" class="admin-error" role="alert" hidden></p>
 
       <div id="tableWrap" class="admin-table-wrap">
-
         <table class="admin-table">
-          <caption class="sr-only">
-            Candidaturas recebidas
-          </caption>
-
+          <caption class="sr-only">Candidaturas recebidas</caption>
           <thead>
             <tr>
               <th scope="col">Candidato</th>
@@ -355,70 +326,41 @@
               <th scope="col">Empresa</th>
               <th scope="col">Data</th>
               <th scope="col">Status</th>
-              <th scope="col">
-                <span class="sr-only">Ações</span>
-              </th>
+              <th scope="col"><span class="sr-only">Ações</span></th>
             </tr>
           </thead>
-
           <tbody id="applicationsBody"></tbody>
         </table>
-
       </div>
 
-      <p id="adminEmpty" class="admin-empty" hidden>
-        Nenhuma candidatura encontrada.
-      </p>
+      <p id="adminEmpty" class="admin-empty" hidden>Nenhuma candidatura encontrada.</p>
 
-      <nav
-        id="pagination"
-        class="admin-pagination"
-        aria-label="Paginação"
-        hidden
-      >
-        <button id="prevPage" type="button" class="admin-btn">
-          Anterior
-        </button>
-
+      <nav id="pagination" class="admin-pagination" aria-label="Paginação" hidden>
+        <button id="prevPage" type="button" class="admin-btn">Anterior</button>
         <span id="pageInfo"></span>
-
-        <button id="nextPage" type="button" class="admin-btn">
-          Próxima
-        </button>
+        <button id="nextPage" type="button" class="admin-btn">Próxima</button>
       </nav>
-
     </section>
-
   </main>
 
   <!-- DETALHES DA CANDIDATURA -->
-
-  <dialog
-    id="detailDialog"
-    class="admin-dialog"
-    aria-labelledby="detailTitle"
-  >
+  <dialog id="detailDialog" class="admin-dialog" aria-labelledby="detailTitle">
     <div class="admin-dialog__head">
       <div>
         <span class="admin-dialog__kicker">CANDIDATURA</span>
         <h2 id="detailTitle">Detalhes</h2>
       </div>
-
       <button
         id="detailClose"
         type="button"
         class="admin-dialog__close"
         aria-label="Fechar detalhes"
-      >
-        ×
-      </button>
+      >×</button>
     </div>
-
     <div id="detailBody" class="admin-dialog__body"></div>
   </dialog>
 
   <!-- CONFIRMAÇÃO -->
-
   <dialog
     id="confirmDialog"
     class="admin-confirm"
@@ -427,32 +369,20 @@
   >
     <form method="dialog">
       <h2 id="confirmTitle">Confirmar alteração</h2>
-
       <p id="confirmText"></p>
-
       <div class="admin-confirm__actions">
-        <button type="submit" value="cancel" class="admin-btn">
-          Cancelar
-        </button>
-
+        <button type="submit" value="cancel" class="admin-btn">Cancelar</button>
         <button
           type="submit"
           value="confirm"
           id="confirmOk"
           class="admin-btn admin-btn--primary"
-        >
-          Confirmar
-        </button>
+        >Confirmar</button>
       </div>
     </form>
   </dialog>
 
-  <div
-    id="adminToast"
-    class="admin-toast"
-    role="status"
-    aria-live="polite"
-  ></div>
+  <div id="adminToast" class="admin-toast" role="status" aria-live="polite"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
