@@ -13,10 +13,7 @@ exports.handler = async (event) => {
     body: JSON.stringify(body),
   });
 
-  if (event.httpMethod === "OPTIONS") {
-    return response(200, { ok: true });
-  }
-
+  if (event.httpMethod === "OPTIONS") return response(200, { ok: true });
   if (event.httpMethod !== "GET") {
     return response(405, { error: "Método não permitido." });
   }
@@ -44,12 +41,13 @@ exports.handler = async (event) => {
       return response(401, { error: "Sessão inválida." });
     }
 
+    // Verifica a permissão usando a mesma sessão do painel administrativo.
     const adminResponse = await fetch(
       `${url}/rest/v1/admins?user_id=eq.${encodeURIComponent(authUser.id)}&select=user_id`,
       {
         headers: {
-          apikey: secret,
-          Authorization: `Bearer ${secret}`,
+          apikey: anon,
+          Authorization: `Bearer ${token}`,
         },
       }
     );
@@ -57,12 +55,16 @@ exports.handler = async (event) => {
     const admins = await adminResponse.json();
 
     if (!adminResponse.ok) {
-      console.error("[Weasy/Admin] Erro ao verificar administrador:", admins);
-      return response(500, { error: "Não foi possível verificar a permissão administrativa." });
+      console.error("[Weasy/Admin] Erro na validação:", admins);
+      return response(500, {
+        error: "Falha ao verificar a permissão administrativa.",
+      });
     }
 
     if (!Array.isArray(admins) || admins.length === 0) {
-      return response(403, { error: "Acesso restrito à administração." });
+      return response(403, {
+        error: "Acesso restrito à administração.",
+      });
     }
 
     const [companiesResponse, usersResponse] = await Promise.all([
@@ -87,18 +89,24 @@ exports.handler = async (event) => {
     const usersPayload = await usersResponse.json();
 
     if (!companiesResponse.ok) {
-      console.error("[Weasy/Admin] Erro ao consultar empresas:", companies);
-      return response(500, { error: "Não foi possível consultar as empresas." });
+      console.error("[Weasy/Admin] Erro nas empresas:", companies);
+      return response(500, {
+        error: "Não foi possível consultar as empresas.",
+      });
     }
 
     if (!usersResponse.ok) {
-      console.error("[Weasy/Admin] Erro ao consultar usuários:", usersPayload);
-      return response(500, { error: "Não foi possível consultar os e-mails dos responsáveis." });
+      console.error("[Weasy/Admin] Erro nos usuários:", usersPayload);
+      return response(500, {
+        error: "Não foi possível consultar os e-mails.",
+      });
     }
 
-    const users = usersPayload.users || [];
     const emails = new Map(
-      users.map((user) => [user.id, user.email || ""])
+      (usersPayload.users || []).map((user) => [
+        user.id,
+        user.email || "",
+      ])
     );
 
     return response(200, {
@@ -109,8 +117,7 @@ exports.handler = async (event) => {
       })),
     });
   } catch (error) {
-    console.error("[Weasy/Admin] Erro em admin-companies:", error);
-
+    console.error("[Weasy/Admin] Erro:", error);
     return response(500, {
       error: "Erro interno ao consultar as empresas.",
     });
