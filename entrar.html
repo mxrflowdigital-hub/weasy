@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -15,11 +16,17 @@
   <link rel="stylesheet" href="auth.css">
   <link rel="stylesheet" href="brand.css">
 </head>
+
 <body class="auth-page" style="background-color: #dceaff !important;">
 
   <header class="auth-header">
     <a href="index.html" class="auth-brand" aria-label="WEASY — página inicial">
-      <span class="brand-lockup__mark" aria-hidden="true"><svg class="brand-lockup__icon" viewBox="0 0 24 24" focusable="false"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/></svg></span>
+      <span class="brand-lockup__mark" aria-hidden="true">
+        <svg class="brand-lockup__icon" viewBox="0 0 24 24" focusable="false">
+          <rect x="3" y="7" width="18" height="13" rx="2"/>
+          <path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/>
+        </svg>
+      </span>
       <span class="brand-lockup__name">WEASY</span>
     </a>
     <a href="index.html" class="auth-back">Voltar ao início</a>
@@ -27,6 +34,7 @@
 
   <main class="auth-main" style="background: #dceaff !important;">
     <section class="auth-card">
+
       <div class="auth-heading">
         <span class="auth-kicker">Weasy</span>
         <h1>Bem-vindo de volta.</h1>
@@ -38,20 +46,42 @@
         <button type="button" class="auth-tab" data-tab="register">Criar conta</button>
       </div>
 
+      <!-- LOGIN -->
       <form id="loginForm" class="auth-form">
         <label for="loginEmail">E-mail</label>
         <input id="loginEmail" type="email" placeholder="seu@email.com" required>
 
         <label for="loginPassword">Senha</label>
-        <input id="loginPassword" type="password" placeholder="Sua senha" required>
-        <button type="button" id="forgotPasswordButton" class="auth-back" style="background:none;border:0;padding:4px 0;text-align:left;cursor:pointer;">
-  Esqueci minha senha
-</button>
+
+        <div class="auth-password-wrap">
+          <input id="loginPassword" type="password" placeholder="Sua senha" required>
+
+          <button
+            type="button"
+            class="auth-password-toggle"
+            data-toggle-password="loginPassword"
+            aria-label="Mostrar senha"
+            title="Mostrar senha"
+          >
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none"
+              stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"/>
+              <circle cx="12" cy="12" r="3"/>
+            </svg>
+          </button>
+        </div>
+
+        <button type="button" id="forgotPasswordButton" class="auth-back"
+          style="background:none;border:0;padding:4px 0;text-align:left;cursor:pointer;">
+          Esqueci minha senha
+        </button>
 
         <button class="auth-submit" type="submit">Entrar na plataforma</button>
         <p class="auth-message" id="loginMessage" role="status"></p>
       </form>
 
+      <!-- CADASTRO -->
       <form id="registerForm" class="auth-form hidden">
         <label for="registerName">Nome completo</label>
         <input id="registerName" type="text" placeholder="Seu nome completo" required>
@@ -60,9 +90,25 @@
         <input id="registerEmail" type="email" placeholder="seu@email.com" required>
 
         <label for="registerPassword">Senha</label>
+
         <div class="auth-password-wrap">
-          <input id="registerPassword" type="password" placeholder="Mínimo de 8 caracteres" minlength="8" required>
-          <button type="button" class="auth-password-toggle" data-toggle-password="registerPassword" aria-label="Mostrar senha">Mostrar</button>
+          <input id="registerPassword" type="password"
+            placeholder="Mínimo de 8 caracteres" minlength="8" required>
+
+          <button
+            type="button"
+            class="auth-password-toggle"
+            data-toggle-password="registerPassword"
+            aria-label="Mostrar senha"
+            title="Mostrar senha"
+          >
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none"
+              stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"/>
+              <circle cx="12" cy="12" r="3"/>
+            </svg>
+          </button>
         </div>
 
         <label for="registerRole">Quero me cadastrar como</label>
@@ -73,7 +119,12 @@
 
         <label class="auth-privacy-check">
           <input id="acceptPrivacy" type="checkbox" required>
-          <span>Li e aceito a <a href="privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a> e os <a href="termos.html" target="_blank" rel="noopener">Termos de Uso</a>.</span>
+          <span>
+            Li e aceito a
+            <a href="privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a>
+            e os
+            <a href="termos.html" target="_blank" rel="noopener">Termos de Uso</a>.
+          </span>
         </label>
 
         <button class="auth-submit" type="submit">Criar minha conta</button>
@@ -83,6 +134,7 @@
       <p class="auth-terms">
         Ao continuar, você concorda com os termos e a política de privacidade da plataforma.
       </p>
+
     </section>
 
     <aside class="auth-aside">
@@ -97,5 +149,6 @@
   <script src="supabase-client.js"></script>
   <script src="retorno-vaga.js"></script>
   <script src="auth.js"></script>
+
 </body>
 </html>
