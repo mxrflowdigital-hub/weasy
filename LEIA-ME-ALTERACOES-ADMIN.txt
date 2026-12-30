@@ -1,0 +1,27 @@
+WEASY — ATUALIZAÇÃO DO PAINEL ADMINISTRATIVO
+
+Arquivos alterados nesta atualização:
+- admin.html
+- admin.js
+- admin.css
+- netlify/functions/admin-free-user.js
+- weasy-admin-owner-free-access.sql
+
+O que foi atualizado:
+1. Gráfico Top 10 de empresas por vagas publicadas.
+2. Gráfico Top 10 de empresas por currículos recebidos (candidatos únicos por empresa).
+3. Tabela das empresas que mais movimentam a plataforma, combinando vagas publicadas e candidatos recebidos.
+4. Liberação de usuário gratuito restrita no servidor ao e-mail do dono.
+5. Histórico com nome, e-mail e data/hora de liberação dos usuários gratuitos.
+6. Consulta dos dados de vagas e candidaturas paginada para não limitar o ranking aos primeiros 1.000 registros.
+
+ANTES DE TESTAR:
+1. No Supabase, abra SQL Editor, crie uma consulta e execute o conteúdo de weasy-admin-owner-free-access.sql.
+2. No Netlify, crie a variável de ambiente WEASY_OWNER_EMAIL com o e-mail exato da conta do dono da plataforma. Essa configuração é obrigatória para que somente o dono possa liberar usuários gratuitamente.
+3. Publique os arquivos no repositório para o Netlify atualizar o site.
+
+SEGURANÇA:
+A função do Netlify valida a sessão, confirma que a conta está na tabela admins e compara o e-mail com WEASY_OWNER_EMAIL antes de permitir convite ou consultar o histórico de cortesias. A chave SUPABASE_SERVICE_ROLE_KEY permanece somente no ambiente seguro do Netlify.
+
+OBSERVAÇÃO SOBRE O BOTÃO ADMIN:
+O arquivo admin.html desta versão não contém um botão ou link chamado “Admin” na navegação. O cabeçalho mostra apenas o usuário, “Visualizar plataforma” e “Sair da conta”. Portanto, não foi removido nenhum elemento diferente com esse nome para evitar retirar a navegação de volta ao site.

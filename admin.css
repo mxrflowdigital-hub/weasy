@@ -1104,3 +1104,23 @@
     animation-iteration-count: 1 !important;
   }
 }
+
+.admin-chart-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px; margin-top:22px; }
+.admin-chart-card { min-height:360px; padding:22px; }
+.admin-chart-card h3 { margin:0 0 18px; color:#172b4d; font-size:16px; }
+.admin-chart-card canvas { width:100% !important; max-height:300px; }
+.admin-company-email-list { display:grid; gap:8px; margin:18px 0; }
+.admin-company-email-row { display:flex; gap:10px; align-items:flex-start; padding:12px; border:1px solid #e7ebf2; border-radius:8px; color:#46536d; font-size:13px; }
+.admin-company-email-row input { margin-top:3px; accent-color:#2875ed; }
+.admin-free-user-form { display:grid; grid-template-columns:1fr 1fr auto; gap:14px; align-items:end; }
+.admin-free-user-form label { display:grid; gap:7px; color:#46536d; font-size:12px; font-weight:700; }
+.admin-free-user-form input { width:100%; box-sizing:border-box; padding:12px; border:1px solid #dfe4ed; border-radius:8px; font:inherit; }
+@media(max-width:760px){ .admin-chart-grid,.admin-free-user-form { grid-template-columns:1fr; } }
+
+/* Ranking de movimentação e histórico de cortesias */
+.admin-company-activity { margin-top: 22px; padding: 22px; }
+.admin-company-activity .admin-card__heading { margin-bottom: 14px; }
+.admin-company-activity .admin-table { min-width: 680px; }
+.admin-free-access-history { margin-top: 26px; }
+.admin-free-access-history h3 { margin: 0 0 14px; color: var(--admin-navy); font: 800 16px "Manrope", sans-serif; }
+.admin-free-user-card[hidden] { display: none !important; }

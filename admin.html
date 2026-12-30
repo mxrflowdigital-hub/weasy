@@ -28,7 +28,6 @@
         </svg>
       </span>
       <span class="brand-lockup__name">WEASY</span>
-      <span class="admin-tag">ADMIN</span>
     </a>
 
     <nav class="admin-nav" aria-label="Navegação administrativa">
@@ -201,6 +200,61 @@
           <span class="admin-ranking-position">02</span>
         </article>
 
+      </div>
+
+      <div class="admin-chart-grid">
+        <article class="admin-card admin-chart-card">
+          <h3>Top 10 — empresas por vagas publicadas</h3>
+          <canvas id="top10JobsChart" height="280"></canvas>
+        </article>
+        <article class="admin-card admin-chart-card">
+          <h3>Top 10 — empresas que mais receberam currículos</h3>
+          <canvas id="top10ApplicationsChart" height="280"></canvas>
+        </article>
+      </div>
+
+      <article class="admin-card admin-company-activity">
+        <div class="admin-card__heading">
+          <div>
+            <span class="admin-eyebrow">MOVIMENTAÇÃO DA PLATAFORMA</span>
+            <h2>Empresas que mais movimentam a Weasy</h2>
+            <p>Ranking combinado de vagas publicadas e candidatos recebidos.</p>
+          </div>
+        </div>
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead><tr><th>Posição</th><th>Empresa</th><th>Vagas publicadas</th><th>Currículos recebidos</th><th>Movimentações</th></tr></thead>
+            <tbody id="adminCompanyActivityBody"><tr><td colspan="5">Carregando dados...</td></tr></tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <section class="admin-card admin-company-directory">
+      <div class="admin-card__heading">
+        <div><span class="admin-eyebrow">CONTATOS</span><h2>Empresas e e-mails</h2><p>Consulte os contatos das empresas cadastradas.</p></div>
+        <button id="selectAllCompanyEmails" class="admin-btn" type="button">Selecionar todos</button>
+      </div>
+      <div id="adminCompanyEmails" class="admin-company-email-list">Carregando empresas...</div>
+      <button id="copyCompanyEmails" class="admin-btn admin-btn--primary" type="button">Copiar e-mails selecionados</button>
+    </section>
+
+    <section id="adminFreeUserCard" class="admin-card admin-free-user-card" hidden>
+      <div class="admin-card__heading"><div><span class="admin-eyebrow">ACESSO CORTESIA — DONO DA PLATAFORMA</span><h2>Adicionar usuário gratuito</h2><p>Envie um convite gratuito para criar uma conta de candidato. Esta ação é exclusiva do dono da Weasy.</p></div></div>
+      <form id="adminFreeUserForm" class="admin-free-user-form">
+        <label>Nome completo<input id="freeUserName" type="text" required maxlength="120"></label>
+        <label>E-mail<input id="freeUserEmail" type="email" required></label>
+        <button class="admin-btn admin-btn--primary" type="submit">Liberar usuário gratuitamente</button>
+      </form>
+      <p id="adminFreeUserMessage" role="status"></p>
+      <div class="admin-free-access-history">
+        <h3>Usuários liberados gratuitamente</h3>
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead><tr><th>Usuário</th><th>E-mail</th><th>Data de liberação</th></tr></thead>
+            <tbody id="adminFreeAccessBody"><tr><td colspan="3">Carregando...</td></tr></tbody>
+          </table>
+        </div>
       </div>
     </section>
 
@@ -403,6 +457,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
   <script src="supabase-client.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="admin.js"></script>
 
 </body>
