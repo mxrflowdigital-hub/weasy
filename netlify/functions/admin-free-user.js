@@ -1,4 +1,3 @@
-
 exports.handler = async (event) => {
   const headers = {
     "Content-Type": "application/json",
@@ -22,8 +21,11 @@ exports.handler = async (event) => {
   }
 
   try {
-    const token = (event.headers.authorization || event.headers.Authorization || "")
-      .replace(/^Bearer\s+/i, "");
+    const token = (
+      event.headers.authorization ||
+      event.headers.Authorization ||
+      ""
+    ).replace(/^Bearer\s+/i, "");
 
     const url = process.env.SUPABASE_URL;
     const anon = process.env.SUPABASE_ANON_KEY;
@@ -225,7 +227,7 @@ exports.handler = async (event) => {
           role: "company",
           free_access: true,
         },
-        redirect_to: "https://weasyvagas.com.br/painel-empresa.html",
+        redirect_to: "https://weasyvagas.com.br/redefinir-senha.html",
       }),
     });
 
@@ -241,30 +243,73 @@ exports.handler = async (event) => {
       });
     }
 
-    const profileResponse = await fetch(
-      `${url}/rest/v1/profiles?on_conflict=id`,
+    // Verifica se o perfil já foi criado automaticamente.
+    const profileLookupResponse = await fetch(
+      `${url}/rest/v1/profiles?id=eq.${encodeURIComponent(invited.id)}&select=id`,
       {
-        method: "POST",
-        headers: {
-          ...serviceHeaders,
-          Prefer: "resolution=merge-duplicates,return=minimal",
-        },
-        body: JSON.stringify({
-          id: invited.id,
-          full_name: cleanName,
-          role: "company",
-        }),
+        headers: serviceHeaders,
       }
     );
 
-    if (!profileResponse.ok) {
+    const existingProfiles = await profileLookupResponse.json();
+
+    if (!profileLookupResponse.ok) {
       console.error(
-        "Erro ao configurar perfil:",
-        await profileResponse.text()
+        "Erro ao consultar perfil:",
+        existingProfiles
       );
 
       return response(500, {
+        error: "Convite criado, mas não foi possível consultar o perfil.",
+        details: existingProfiles,
+      });
+    }
+
+    let profileResponse;
+
+    if (Array.isArray(existingProfiles) && existingProfiles.length > 0) {
+      // Perfil existente: atualiza os dados.
+      profileResponse = await fetch(
+        `${url}/rest/v1/profiles?id=eq.${encodeURIComponent(invited.id)}`,
+        {
+          method: "PATCH",
+          headers: {
+            ...serviceHeaders,
+            Prefer: "return=minimal",
+          },
+          body: JSON.stringify({
+            full_name: cleanName,
+            role: "company",
+          }),
+        }
+      );
+    } else {
+      // Perfil inexistente: cria um novo.
+      profileResponse = await fetch(
+        `${url}/rest/v1/profiles`,
+        {
+          method: "POST",
+          headers: {
+            ...serviceHeaders,
+            Prefer: "return=minimal",
+          },
+          body: JSON.stringify({
+            id: invited.id,
+            full_name: cleanName,
+            role: "company",
+          }),
+        }
+      );
+    }
+
+    if (!profileResponse.ok) {
+      const profileError = await profileResponse.text();
+
+      console.error("Erro ao configurar perfil:", profileError);
+
+      return response(500, {
         error: "Convite criado, mas não foi possível configurar o perfil.",
+        details: profileError,
       });
     }
 
@@ -290,13 +335,13 @@ exports.handler = async (event) => {
     );
 
     if (!grantResponse.ok) {
-      console.error(
-        "Erro ao registrar liberação:",
-        await grantResponse.text()
-      );
+      const grantError = await grantResponse.text();
+
+      console.error("Erro ao registrar liberação:", grantError);
 
       return response(500, {
         error: "Convite criado, mas não foi possível registrar a liberação.",
+        details: grantError,
       });
     }
 

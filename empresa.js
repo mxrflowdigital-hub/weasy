@@ -1,4 +1,3 @@
-
 "use strict";
 
 const db = window.EMPREGOS_DB;
@@ -172,7 +171,8 @@ async function initializeCompanyPage() {
       return;
     }
 
-    currentUser = sessionData.session.user;
+    const session = sessionData.session;
+    currentUser = session.user;
 
     const { data: profile, error: profileError } = await db
       .from("profiles")
@@ -184,6 +184,34 @@ async function initializeCompanyPage() {
 
     if (profile.role !== "company") {
       showMessage("Esta área é exclusiva para empresas.", true);
+      return;
+    }
+
+    // Verifica se o acesso gratuito está válido ou se existe assinatura ativa.
+    const accessResponse = await fetch(
+      "/.netlify/functions/company-access-check",
+      {
+        method: "GET",
+        headers: {
+          "Authorization": `Bearer ${session.access_token}`
+        },
+        cache: "no-store"
+      }
+    );
+
+    const accessResult = await accessResponse.json();
+
+    if (!accessResponse.ok) {
+      throw new Error(
+        accessResult.error || "Não foi possível verificar seu acesso."
+      );
+    }
+
+    if (accessResult.allowed !== true) {
+      showMessage(
+        "Seu acesso gratuito venceu ou foi removido. Entre em contato com a Weasy para continuar.",
+        true
+      );
       return;
     }
 

@@ -1,10 +1,9 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Redefinir senha | Weasy</title>
+  <title>Criar senha | Weasy</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -12,6 +11,7 @@
   <link rel="stylesheet" href="auth.css">
   <link rel="stylesheet" href="brand.css">
 </head>
+
 <body class="auth-page" style="background-color: #dceaff !important;">
   <header class="auth-header">
     <a href="index.html" class="auth-brand">WEASY</a>
@@ -22,18 +22,37 @@
     <section class="auth-card">
       <div class="auth-heading">
         <span class="auth-kicker">WEASY</span>
-        <h1>Crie sua nova senha.</h1>
-        <p>Defina uma senha para acessar sua conta administrativa.</p>
+        <h1 id="pageTitle">Crie sua senha.</h1>
+        <p id="pageDescription">
+          Defina sua senha para acessar sua conta na plataforma.
+        </p>
       </div>
 
       <form id="resetForm" class="auth-form">
         <label for="newPassword">Nova senha</label>
-        <input id="newPassword" type="password" minlength="8" required placeholder="Mínimo de 8 caracteres">
+        <input
+          id="newPassword"
+          type="password"
+          minlength="8"
+          required
+          autocomplete="new-password"
+          placeholder="Mínimo de 8 caracteres"
+        >
 
-        <label for="confirmPassword">Confirme a nova senha</label>
-        <input id="confirmPassword" type="password" minlength="8" required placeholder="Digite novamente">
+        <label for="confirmPassword">Confirme sua senha</label>
+        <input
+          id="confirmPassword"
+          type="password"
+          minlength="8"
+          required
+          autocomplete="new-password"
+          placeholder="Digite novamente"
+        >
 
-        <button class="auth-submit" id="saveButton" type="submit">Salvar nova senha</button>
+        <button class="auth-submit" id="saveButton" type="submit">
+          Criar minha senha
+        </button>
+
         <p class="auth-message" id="resetMessage" role="status"></p>
       </form>
     </section>
@@ -41,7 +60,7 @@
     <aside class="auth-aside">
       <span>ACESSO SEGURO</span>
       <h2>Sua conta Weasy está quase pronta.</h2>
-      <p>Defina sua senha para acessar a plataforma.</p>
+      <p>Crie sua senha e comece a utilizar a plataforma.</p>
     </aside>
   </main>
 
@@ -57,47 +76,108 @@
     const message = document.querySelector("#resetMessage");
     const button = document.querySelector("#saveButton");
 
+    let validSession = false;
+
     function showMessage(text, error = false) {
       message.textContent = text;
-      message.style.color = error ? "#ff7777" : "#9dbfff";
+      message.style.color = error ? "#d93025" : "#2875ed";
     }
 
-    async function validateRecoveryLink() {
+    function disableForm(text) {
+      showMessage(text, true);
+      button.disabled = true;
+      document.querySelector("#newPassword").disabled = true;
+      document.querySelector("#confirmPassword").disabled = true;
+    }
+
+    async function validateLink() {
       if (!db) {
-        showMessage("Não foi possível conectar ao servidor.", true);
-        button.disabled = true;
+        disableForm("Não foi possível conectar ao servidor.");
         return;
       }
 
-      const params = new URLSearchParams(window.location.search);
-      const tokenHash = params.get("token_hash");
-      const type = params.get("type");
+      try {
+        // O Supabase pode devolver os dados do convite na URL.
+        const params = new URLSearchParams(window.location.search);
+        const hashParams = new URLSearchParams(
+          window.location.hash.replace(/^#/, "")
+        );
 
-      if (tokenHash && type === "recovery") {
-        const { error } = await db.auth.verifyOtp({
-          token_hash: tokenHash,
-          type: "recovery"
-        });
+        const tokenHash =
+          params.get("token_hash") ||
+          hashParams.get("token_hash");
 
-        if (error) {
-          showMessage("Este link expirou ou já foi utilizado. Solicite outro e-mail de recuperação.", true);
-          button.disabled = true;
+        const type =
+          params.get("type") ||
+          hashParams.get("type");
+
+        // Links enviados pelo Supabase com token_hash.
+        if (tokenHash && ["recovery", "invite", "signup"].includes(type)) {
+          const { error } = await db.auth.verifyOtp({
+            token_hash: tokenHash,
+            type
+          });
+
+          if (error) {
+            throw error;
+          }
+
+          window.history.replaceState(
+            {},
+            document.title,
+            window.location.pathname
+          );
+        }
+
+        // Links com access_token no fragmento da URL.
+        const accessToken = hashParams.get("access_token");
+        const refreshToken = hashParams.get("refresh_token");
+
+        if (accessToken && refreshToken) {
+          const { error } = await db.auth.setSession({
+            access_token: accessToken,
+            refresh_token: refreshToken
+          });
+
+          if (error) {
+            throw error;
+          }
+
+          window.history.replaceState(
+            {},
+            document.title,
+            window.location.pathname
+          );
+        }
+
+        const { data, error } = await db.auth.getSession();
+
+        if (error || !data.session) {
+          disableForm(
+            "Este link é inválido ou expirou. Solicite um novo convite ou e-mail de recuperação."
+          );
           return;
         }
 
-        window.history.replaceState({}, document.title, window.location.pathname);
-      }
+        validSession = true;
+        showMessage("Link validado. Você já pode criar sua senha.");
 
-      const { data } = await db.auth.getSession();
+      } catch (error) {
+        console.error("Erro ao validar link:", error);
 
-      if (!data.session) {
-        showMessage("Link de recuperação inválido ou expirado. Solicite um novo e-mail.", true);
-        button.disabled = true;
+        disableForm(
+          "Não foi possível validar este link. Solicite um novo convite."
+        );
       }
     }
 
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
+
+      if (!validSession) {
+        showMessage("Valide seu link antes de criar a senha.", true);
+        return;
+      }
 
       const password = document.querySelector("#newPassword").value;
       const confirmation = document.querySelector("#confirmPassword").value;
@@ -118,9 +198,12 @@
       try {
         const { error } = await db.auth.updateUser({ password });
 
-        if (error) throw error;
+        if (error) {
+          throw error;
+        }
 
-        showMessage("Senha criada com sucesso! Agora você pode entrar na Weasy.");
+        showMessage("Senha criada com sucesso! Redirecionando...");
+
         form.reset();
 
         setTimeout(() => {
@@ -128,13 +211,19 @@
         }, 2000);
 
       } catch (error) {
-        showMessage(error.message || "Não foi possível atualizar a senha.", true);
+        console.error("Erro ao salvar senha:", error);
+
+        showMessage(
+          error.message || "Não foi possível salvar sua senha.",
+          true
+        );
+
         button.disabled = false;
-        button.textContent = "Salvar nova senha";
+        button.textContent = "Criar minha senha";
       }
     });
 
-    validateRecoveryLink();
+    validateLink();
   </script>
 </body>
 </html>
