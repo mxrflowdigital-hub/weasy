@@ -217,7 +217,11 @@ exports.handler = async (event) => {
       });
     }
 
-    const inviteResponse = await fetch(`${url}/auth/v1/invite`, {
+    const inviteResponse = await fetch(
+  `${url}/auth/v1/invite?redirect_to=${encodeURIComponent(
+    "https://weasyvagas.com.br/redefinir-senha.html"
+  )}`,
+  { 
       method: "POST",
       headers: serviceHeaders,
       body: JSON.stringify({
